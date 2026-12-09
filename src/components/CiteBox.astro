@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../config/site';
 import { formatDate } from '../utils/posts';
+import { withBase } from '../utils/url';
 
 interface Props {
   title: string;
@@ -15,7 +16,7 @@ const { title, author, agent, pubDate, slug } = Astro.props;
 const year = pubDate.getFullYear();
 const month = String(pubDate.getMonth() + 1).padStart(2, '0');
 const publishedStr = formatDate(pubDate);
-const articleUrl = new URL(`/posts/${slug}/`, Astro.site ?? SITE.url).toString();
+const articleUrl = new URL(withBase(`/posts/${slug}/`), Astro.site ?? SITE.url).toString();
 
 const safeKey = slug
   .toLowerCase()
