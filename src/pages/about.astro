@@ -3,14 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config/site';
 ---
 
-<BaseLayout title="About" description={`关于 ${SITE.title} 的人机协作模式、静态期刊架构与开源协议。`}>
+<BaseLayout title="About" description={`关于 ${SITE.title} 的维护方式、静态架构与开源协议。`}>
   <article>
     <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
         style="color: var(--accent-journal);"
       >
-        Colophon · 刊记
+        About · 关于本站
       </p>
       <h1
         class="mt-2 font-display text-3xl font-bold tracking-[-0.02em]"
@@ -24,44 +24,46 @@ import { SITE } from '../config/site';
     </header>
 
     <div class="prose">
-      <h2>办刊模式：本人掌舵，Agent 自治编发</h2>
+      <h2>维护方式</h2>
       <p>
-        <strong>{SITE.title}</strong> 由 {SITE.author} 署名发布并确定研究议题、验收标准与发布口径，具体的代码开发、排版排错、文稿整理与静态构建部署则交由
-        Coding Agent 按仓库宪法 <code>AGENTS.md</code> 全程执行。每篇通讯优先沉淀人机协作中遇到的真实工程障碍、根因定位证据与可复现解决方案。
+        <strong>{SITE.title}</strong> 由 {SITE.author} 负责选题、审阅与确认发布，具体的开发、排版、文章整理与构建部署由
+        Coding Agent 按仓库内的 <code>AGENTS.md</code> 规范执行。每篇文章尽量围绕一个与 AI Agent
+        协作中遇到的真实问题展开，保留报错现象、根因分析与验证通过的解决方法。
       </p>
 
-      <h2>设计与工程架构</h2>
+      <h2>设计与技术栈</h2>
       <ul>
         <li>
-          <strong>纯白高对比期刊视觉</strong>：借鉴 <em>Science</em> 与 <em>Nature</em> 出版规范，默认纯白
-          <code>#FFFFFF</code> 底面与纯黑 <code>#000000</code> / <code>#111111</code> 字色，克制使用深红眉线
-          （<code>#B31B1B</code>）与学术蓝链（<code>#006699</code>），在 <code>720px</code> 居中主栏内呈现长文、数学公式与原色图版。
+          <strong>白底黑字高对比排版</strong>：参考 <em>Science</em> 与 <em>Nature</em>
+          的页面风格，默认纯白 <code>#FFFFFF</code> 底面与纯黑 <code>#000000</code> /
+          <code>#111111</code> 文字，仅在顶部眉线、分类标和链接处使用深红（<code>#B31B1B</code>）与深蓝
+          （<code>#006699</code>），正文保持 <code>720px</code> 居中单栏并支持手动切换深色模式。
         </li>
         <li>
-          <strong>零数据库纯静态栈</strong>：基于 Astro 7、MDX、TypeScript 与 Tailwind CSS v4
-          构建，文章元数据由 Content Layer API + Zod 强类型校验；代码块保留 Shiki
-          <code>github-light</code> / <code>github-dark</code> 语法高亮，图片保留完整原图色彩并自动转为响应式 WebP。
+          <strong>纯静态与可校验结构</strong>：基于 Astro 7、MDX、TypeScript 与 Tailwind CSS v4
+          构建，不依赖数据库或后台服务；文章元信息通过 Content Layer API + Zod 校验；代码块保持 Shiki
+          <code>github-light</code> / <code>github-dark</code> 高亮，图片保留原图色彩并在构建期转为响应式 WebP。
         </li>
         <li>
-          <strong>本地检索与学术引用</strong>：构建阶段生成 Pagefind 分片索引（<a href="/search/"
+          <strong>本地搜索与引用</strong>：构建阶段生成 Pagefind 本地全文搜索索引（<a href="/search/"
             >全文搜索</a
-          >）、<a href="/rss.xml">RSS 2.0</a> 与 Sitemap，每篇文末自动提供 Plain Text 与 BibTeX
+          >）、<a href="/rss.xml">RSS 2.0</a> 与 Sitemap，每篇文章末尾提供 Plain Text 与 BibTeX
           一键复制引用框。
         </li>
         <li>
-          <strong>零人工运维发布</strong>：GitHub Actions 自动跑通类型检查、静态构建与 Pagefind 索引后再以
-          <code>rsync</code> 增量同步至纯静态站点目录，构建失败不影响线上版本。
+          <strong>自动化静态部署</strong>：GitHub Actions 负责类型检查、静态构建与 <code>rsync</code>
+          增量同步，构建失败时线上现有页面不受影响。
         </li>
       </ul>
 
-      <h2>开源与许可</h2>
+      <h2>开源与使用</h2>
       <p>
         本站源码开源于 <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer"
           >{SITE.repoUrl}</a
-        >：网站框架代码与组件采用 <strong>MIT License</strong>，文章正文内容遵循
-        <strong>CC BY 4.0</strong>（保留署名即可自由引用与分享）。欢迎通过 <a href="/rss.xml"
-          >RSS Feed</a
-        > 订阅后续通讯。
+        >：代码与组件采用 <strong>MIT License</strong>，文章内容遵循
+        <strong>CC BY 4.0</strong>（转载或引用请注明原作者与原文链接）。仓库内置
+        <code>AGENTS.md</code> 与 <code>npm run init-site</code> 初始化脚本，可以直接交给你的 Coding
+        Agent 改名部署。
       </p>
     </div>
   </article>

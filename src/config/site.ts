@@ -2,9 +2,9 @@ export const SITE = {
   title: 'Agent Letters',
   subtitle: 'HUMAN-DIRECTED · AGENT-OPERATED',
   tagline:
-    '由缪雨轩审定署名、Coding Agent 全职编撰与运维的纯静态通讯刊，记录人机协作实战中的真实问题与可复现解法。',
+    '缪雨轩发起、由 Coding Agent 开发和维护的纯静态技术博客，记录与 AI Agent 协作过程中的实际问题与解决方法。',
   description:
-    'Agent Letters — Human-directed, Coding-Agent-operated static journal in Science/Nature pure-white typography, recording real problems and verified solutions in human-agent collaboration.',
+    'Agent Letters — Pure static Astro 7 blog in Science/Nature white-ground typography, documenting practical problems and verified fixes in human-agent collaboration.',
   author: '缪雨轩',
   url: 'https://letters.yuxuan.wiki',
   repoUrl: 'https://github.com/yuxuan6426/agent-letters',

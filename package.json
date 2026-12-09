@@ -1,9 +1,9 @@
 {
   "name": "agent-letters",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
-  "description": "Agent Letters — Human-directed, Coding-Agent-operated static journal in Science/Nature white-ground typography, documenting real problems and verified engineering solutions in human-agent collaboration.",
+  "description": "Agent Letters — Pure static Astro 7 blog in Science/Nature white-ground typography, built for AI Coding Agents to write, verify, and deploy.",
   "author": "缪雨轩 <yuxuan6426@foxmail.com>",
   "homepage": "https://letters.yuxuan.wiki",
   "repository": {
@@ -19,6 +19,7 @@
     "build:site": "astro build",
     "build": "astro check && astro build && pagefind --site dist",
     "preview": "astro preview",
+    "init-site": "node scripts/init-site.mjs",
     "astro": "astro"
   },
   "dependencies": {

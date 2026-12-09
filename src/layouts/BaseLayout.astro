@@ -72,12 +72,16 @@ function isNavActive(href: string): boolean {
             <span class="font-display text-[1.75rem] leading-none font-bold tracking-[-0.02em] sm:text-[2rem]">
               {SITE.title}
             </span>
-            <span
-              class="font-sans text-[10px] font-semibold tracking-[0.16em] uppercase"
-              style="color: var(--fg-subtle);"
-            >
-              {SITE.subtitle}
-            </span>
+            {
+              SITE.subtitle && (
+                <span
+                  class="font-sans text-[10px] font-semibold tracking-[0.16em] uppercase"
+                  style="color: var(--fg-subtle);"
+                >
+                  {SITE.subtitle}
+                </span>
+              )
+            }
           </a>
 
           <div class="flex items-center gap-3">
