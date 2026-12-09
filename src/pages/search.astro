@@ -1,12 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import JournalSidebar from '../components/JournalSidebar.astro';
 import { getBasePath } from '../utils/url';
 
 const basePath = getBasePath();
 ---
 
 <BaseLayout title="全文搜索" description="基于 Pagefind 的本地静态全文检索。">
-  <section data-search-root data-base={basePath}>
+  <div class="editorial-shell">
+    <section class="editorial-main" data-search-root data-base={basePath}>
     <header class="mb-8 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
@@ -69,7 +71,10 @@ const basePath = getBasePath();
       class="m-0 list-none divide-y p-0"
       style="border-color: var(--border-ink);"
     ></ol>
-  </section>
+    </section>
+
+    <JournalSidebar showSearch={false} />
+  </div>
 
   <script is:inline>
     (() => {
@@ -90,25 +95,32 @@ const basePath = getBasePath();
       };
 
       let pagefind = null;
+      let pagefindPromise = null;
       let loadError = false;
       let debounceTimer = null;
 
       async function loadPagefind() {
         if (pagefind || loadError) return pagefind;
-        try {
-          const mod = await import(`${base}pagefind/pagefind.js`);
-          if (typeof mod.init === 'function') {
-            await mod.init();
+        if (pagefindPromise) return pagefindPromise;
+        pagefindPromise = (async () => {
+          try {
+            const mod = await import(`${base}pagefind/pagefind.js`);
+            if (typeof mod.init === 'function') {
+              await mod.init();
+            }
+            pagefind = mod;
+            if (!input.value.trim()) {
+              status.textContent = '索引已就绪，输入关键词即可实时检索。';
+            }
+            return pagefind;
+          } catch {
+            loadError = true;
+            status.textContent =
+              '当前处于开发模式（尚未加载 dist/pagefind 索引）。运行 npm run build && npm run preview 可完整体验静态全文检索。';
+            return null;
           }
-          pagefind = mod;
-          status.textContent = '索引已就绪，输入关键词即可实时检索。';
-          return pagefind;
-        } catch {
-          loadError = true;
-          status.textContent =
-            '当前处于开发模式（尚未加载 dist/pagefind 索引）。运行 npm run build && npm run preview 可完整体验静态全文检索。';
-          return null;
-        }
+        })();
+        return pagefindPromise;
       }
 
       async function runSearch(rawQuery) {

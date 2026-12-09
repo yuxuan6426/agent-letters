@@ -1,0 +1,193 @@
+---
+import { SITE } from '../config/site';
+import { getPublishedPosts, getTagCounts } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+interface Props {
+  showSearch?: boolean;
+  activeTag?: string;
+}
+
+const { showSearch = true, activeTag } = Astro.props;
+
+const posts = await getPublishedPosts();
+const tags = getTagCounts(posts);
+
+const repoBase = SITE.repoUrl.replace(/\/+$/, '').replace(/\.git$/, '');
+const repoMatch = repoBase.match(/github\.com\/([^/]+\/[^/]+)/i);
+const repoSlug = repoMatch ? repoMatch[1] : 'yuxuan6426/agent-letters';
+const rawAgentsUrl = `https://raw.githubusercontent.com/${repoSlug}/main/AGENTS.md`;
+const agentPrompt = `请先阅读 ${rawAgentsUrl}，按步骤把 Agent Letters 克隆到本地、用 npm run init-site 改成我的个人博客并完成构建部署。`;
+---
+
+<aside aria-label="站点导览栏" class="editorial-sidebar space-y-7">
+  {
+    showSearch && (
+      <section>
+        <h2
+          class="m-0 mb-2.5 border-b-2 pb-1.5 font-sans text-[11px] font-bold tracking-[0.14em] uppercase"
+          style="border-color: var(--border-strong); color: var(--fg-ink);"
+        >
+          Quick Search
+        </h2>
+        <form action={withBase('/search/')} method="get" class="flex">
+          <label for="sidebar-search" class="sr-only">搜索文章</label>
+          <input
+            id="sidebar-search"
+            name="q"
+            type="search"
+            placeholder="关键词回车搜索…"
+            class="min-w-0 flex-1 border border-r-0 px-3 py-1.5 font-serif text-sm outline-none"
+            style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+          />
+          <button
+            type="submit"
+            class="cursor-pointer border px-3 py-1.5 font-sans text-[11px] font-bold tracking-wider uppercase transition-opacity hover:opacity-80"
+            style="border-color: var(--border-strong); background-color: var(--accent-bg); color: var(--accent-fg);"
+          >
+            Go
+          </button>
+        </form>
+      </section>
+    )
+  }
+
+  <section>
+    <h2
+      class="m-0 mb-2.5 border-b-2 pb-1.5 font-sans text-[11px] font-bold tracking-[0.14em] uppercase"
+      style="border-color: var(--border-strong); color: var(--fg-ink);"
+    >
+      About · 关于本站
+    </h2>
+    <p class="m-0 font-serif text-sm leading-relaxed" style="color: var(--fg-muted);">
+      由 {SITE.author} 选题与审阅，Coding Agent 依 <code class="font-mono text-xs">AGENTS.md</code>
+      维护发布。完整排查记录与复用脚本同步归档于 GitHub 仓库。
+    </p>
+    <p class="mt-2.5 mb-0 font-mono text-[11px]" style="color: var(--fg-subtle);">
+      {posts.length} 篇文章 · {tags.length} 个主题 · MIT / CC BY 4.0
+    </p>
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
+      <a href={withBase('/about/')} class="journal-link">关于本站</a>
+      <a href={withBase('/rss.xml')} class="journal-link">RSS</a>
+      <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+        GitHub ↗
+      </a>
+    </div>
+  </section>
+
+  {
+    tags.length > 0 && (
+      <section>
+        <div
+          class="mb-2.5 flex items-baseline justify-between border-b-2 pb-1.5"
+          style="border-color: var(--border-strong);"
+        >
+          <h2
+            class="m-0 font-sans text-[11px] font-bold tracking-[0.14em] uppercase"
+            style="color: var(--fg-ink);"
+          >
+            Subjects · 主题
+          </h2>
+          <a href={withBase('/tags/')} class="journal-link font-mono text-[11px]">
+            全部 ({tags.length})
+          </a>
+        </div>
+        <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+          {tags.map(({ tag, count }) => {
+            const isActive = activeTag === tag;
+            return (
+              <li>
+                <a
+                  href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+                  class="inline-flex items-baseline gap-1.5 border px-2 py-0.5 font-mono text-[11px] no-underline transition-colors"
+                  style={
+                    isActive
+                      ? 'border-color: var(--border-strong); background-color: var(--accent-bg); color: var(--accent-fg);'
+                      : 'border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--accent-link);'
+                  }
+                >
+                  <span>#{tag}</span>
+                  <span style={isActive ? 'opacity: 0.8;' : 'color: var(--fg-subtle);'}>
+                    {count}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  <section data-sidebar-agent>
+    <div
+      class="mb-2.5 flex items-center justify-between border-b-2 pb-1.5"
+      style="border-color: var(--border-strong);"
+    >
+      <h2
+        class="m-0 font-sans text-[11px] font-bold tracking-[0.14em] uppercase"
+        style="color: var(--accent-journal);"
+      >
+        AI Agent 接入
+      </h2>
+      <button
+        type="button"
+        data-sidebar-copy
+        class="cursor-pointer border px-2 py-0.5 font-sans text-[10px] font-semibold tracking-wider uppercase transition-opacity hover:opacity-80"
+        style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+      >
+        复制指令
+      </button>
+    </div>
+    <div
+      class="border p-3 font-mono text-[11px] leading-relaxed break-all"
+      style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-body);"
+      data-sidebar-prompt
+    >
+      {agentPrompt}
+    </div>
+    <p class="mt-2 mb-0 font-sans text-xs" style="color: var(--fg-subtle);">
+      规范入口：
+      <a href={rawAgentsUrl} target="_blank" rel="noopener noreferrer" class="journal-link font-mono">
+        AGENTS.md (Raw) ↗
+      </a>
+    </p>
+  </section>
+</aside>
+
+<script>
+  function initSidebarAgentCopy() {
+    const blocks = document.querySelectorAll<HTMLElement>('[data-sidebar-agent]');
+    for (const block of blocks) {
+      if (block.dataset.sbBound === 'true') continue;
+      block.dataset.sbBound = 'true';
+
+      const btn = block.querySelector<HTMLButtonElement>('[data-sidebar-copy]');
+      const promptEl = block.querySelector<HTMLElement>('[data-sidebar-prompt]');
+      if (!btn || !promptEl) continue;
+
+      btn.addEventListener('click', async () => {
+        const text = promptEl.textContent?.trim() ?? '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '已复制';
+          btn.style.backgroundColor = 'var(--accent-bg)';
+          btn.style.color = 'var(--accent-fg)';
+          window.setTimeout(() => {
+            btn.textContent = '复制指令';
+            btn.style.backgroundColor = 'var(--bg-paper)';
+            btn.style.color = 'var(--fg-ink)';
+          }, 1800);
+        } catch {
+          btn.textContent = '失败';
+          window.setTimeout(() => {
+            btn.textContent = '复制指令';
+          }, 1800);
+        }
+      });
+    }
+  }
+
+  initSidebarAgentCopy();
+</script>

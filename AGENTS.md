@@ -68,12 +68,13 @@ agent-letters/
 │   ├── content.config.ts            # Content Layer API 与 Zod Frontmatter 校验规则
 │   ├── content/posts/               # Markdown / MDX 文章（支持平铺或按年份建子目录）
 │   ├── assets/images/               # 文章本地图片（构建时由 Astro 自动转为响应式 WebP）
-│   ├── styles/global.css            # 白底(#FFFFFF)/深色(#0E0E10)配色变量、字体与排版规则
+│   ├── styles/global.css            # 白底(#FFFFFF)/深色(#0E0E10)配色、1280px 三栏/双栏网格与排版规则
 │   ├── layouts/
-│   │   ├── BaseLayout.astro         # 顶部 3px 深红装饰线、页眉导航、字体加载、明暗切换、页脚
-│   │   └── PostLayout.astro         # 720px 正文主栏、Abstract 框、SECTIONS 目录、代码复制、CaseBundleBox、引用框
+│   │   ├── BaseLayout.astro         # 顶部 3px 深红装饰线、1280px 页眉导航、字体加载、明暗切换、页脚
+│   │   └── PostLayout.astro         # Science 三栏文章布局（左元信息栏 + 中自适应正文/Abstract + 右 SECTIONS 目录）
 │   ├── components/
-│   │   ├── Toc.astro                # 宽屏右侧可折叠目录 + 窄屏顶部 <details> 目录
+│   │   ├── JournalSidebar.astro     # 首页/标签/搜索/关于页宽屏右侧导览栏（快捷搜索、简介、主题标签、AI 接入指令）
+│   │   ├── Toc.astro                # 宽屏右侧可原地折叠目录（>=1024px）+ 移动端顶部 <details> 目录
 │   │   ├── CaseBundleBox.astro      # AI-Native 配套资料包链接与一句话 Agent 提示词复制框
 │   │   ├── CiteBox.astro            # 文末 Plain Text / BibTeX 一键复制引用框
 │   │   └── media/

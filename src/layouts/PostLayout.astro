@@ -53,14 +53,173 @@ const {
 
 const showToc =
   toc && headings.some((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
+const cleanCaseDir = caseDir?.replace(/^\/+|\/+$/g, '');
+const caseTreeUrl = cleanCaseDir
+  ? `${SITE.repoUrl.replace(/\/+$/, '').replace(/\.git$/, '')}/tree/main/${cleanCaseDir}`
+  : null;
 ---
 
 <BaseLayout title={title} description={description} fullWidthMain={true}>
   <div class="post-shell">
+    <!-- >= 1280px Science 左侧 210px 粘性元信息栏（与中间题头去重） -->
+    <aside aria-label="文章元信息" class="post-meta-rail" data-pagefind-ignore>
+      <div class="border-b-2 pb-2.5" style="border-color: var(--border-strong);">
+        <span
+          class="font-sans text-xs font-bold tracking-[0.16em] uppercase"
+          style="color: var(--accent-journal);"
+        >
+          {category}
+        </span>
+      </div>
+
+      <dl class="m-0 mt-4 space-y-3.5 text-xs">
+        <div>
+          <dt
+            class="font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+            style="color: var(--fg-subtle);"
+          >
+            Published
+          </dt>
+          <dd class="m-0 mt-0.5 font-mono text-[13px]" style="color: var(--fg-ink);">
+            <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          </dd>
+        </div>
+
+        {
+          updatedDate && updatedDate.valueOf() !== pubDate.valueOf() && (
+            <div>
+              <dt
+                class="font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+                style="color: var(--fg-subtle);"
+              >
+                Updated
+              </dt>
+              <dd class="m-0 mt-0.5 font-mono text-[13px]" style="color: var(--fg-ink);">
+                <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+              </dd>
+            </div>
+          )
+        }
+
+        <div>
+          <dt
+            class="font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+            style="color: var(--fg-subtle);"
+          >
+            Author
+          </dt>
+          <dd class="m-0 mt-0.5 font-sans text-[13px] font-semibold" style="color: var(--fg-ink);">
+            {author}
+          </dd>
+        </div>
+
+        {
+          agent && (
+            <div>
+              <dt
+                class="font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+                style="color: var(--fg-subtle);"
+              >
+                Coding Agent
+              </dt>
+              <dd
+                class="m-0 mt-0.5 font-mono text-[11px] leading-snug"
+                style="color: var(--fg-muted);"
+              >
+                {agent}
+              </dd>
+            </div>
+          )
+        }
+
+        {
+          readingStats && (
+            <div>
+              <dt
+                class="font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+                style="color: var(--fg-subtle);"
+              >
+                Length
+              </dt>
+              <dd class="m-0 mt-0.5 font-mono text-[12px]" style="color: var(--fg-muted);">
+                {readingStats.words.toLocaleString('zh-CN')} 字词 · 约 {readingStats.minutes} 分钟
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        tags.length > 0 && (
+          <div class="mt-5 border-t pt-4" style="border-color: var(--border-ink);">
+            <div
+              class="mb-2 font-sans text-[10px] font-bold tracking-[0.14em] uppercase"
+              style="color: var(--fg-subtle);"
+            >
+              Subjects
+            </div>
+            <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
+              {tags.map((tag) => (
+                <li>
+                  <a
+                    href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+                    class="journal-link inline-block border px-1.5 py-0.5 font-mono text-[11px] no-underline"
+                    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+                  >
+                    #{tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div
+        class="mt-5 space-y-2 border-t pt-4 font-sans text-xs font-medium"
+        style="border-color: var(--border-ink);"
+      >
+        <div>
+          <a href="#cite-this-letter" class="journal-link">Cite this letter ↓</a>
+        </div>
+        {
+          cleanCaseDir && caseTreeUrl && (
+            <>
+              <div>
+                <a href="#case-bundle" class="journal-link">AI Case Bundle ↓</a>
+              </div>
+              <div>
+                <a
+                  href={caseTreeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="journal-link font-mono text-[11px]"
+                >
+                  GitHub {cleanCaseDir} ↗
+                </a>
+              </div>
+            </>
+          )
+        }
+        <div class="pt-1">
+          <a href={withBase('/')} class="journal-link text-[11px]" style="color: var(--fg-subtle);">
+            ← 返回文章列表
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间正文主栏 -->
     <article class="post-main" data-pagefind-body>
-      <header class="mb-9 border-b-2 pb-8" style="border-color: var(--border-strong);">
+      <header class="mb-9 border-b-2 pb-7" style="border-color: var(--border-strong);">
+        <!-- 供 Pagefind 索引日期元信息，桌面三栏模式下视觉归属左侧栏 -->
+        <time datetime={pubDate.toISOString()} data-pagefind-meta="date" class="sr-only">
+          {formatDate(pubDate)}
+        </time>
+
+        <!-- < 1280px 紧凑顶部元信息条（>= 1280px 由左侧栏承接，零重复） -->
         <div
-          class="mb-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs"
+          class="mb-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs xl:hidden"
           style="color: var(--fg-subtle);"
         >
           <span
@@ -72,7 +231,7 @@ const showToc =
           <span aria-hidden="true">|</span>
           <span>
             Published:{' '}
-            <time datetime={pubDate.toISOString()} data-pagefind-meta="date" class="font-mono">
+            <time datetime={pubDate.toISOString()} class="font-mono">
               {formatDate(pubDate)}
             </time>
           </span>
@@ -102,7 +261,7 @@ const showToc =
         </div>
 
         <h1
-          class="m-0 font-display text-3xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[2.3rem]"
+          class="m-0 font-display text-3xl leading-[1.2] font-bold tracking-[-0.02em] sm:text-[2.35rem]"
           style="color: var(--fg-ink); text-wrap: balance;"
           data-pagefind-meta="title"
         >
@@ -110,7 +269,7 @@ const showToc =
         </h1>
 
         <div
-          class="mt-4 flex flex-wrap items-center justify-between gap-3 font-sans text-sm"
+          class="mt-4 flex flex-wrap items-center justify-between gap-3 font-sans text-sm xl:hidden"
           style="color: var(--fg-body);"
         >
           <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -174,8 +333,8 @@ const showToc =
               <Image
                 src={cover}
                 alt={coverAlt ?? title}
-                widths={[720, 1280]}
-                sizes="(max-width: 760px) 100vw, 720px"
+                widths={[760, 1280]}
+                sizes="(max-width: 1024px) 100vw, 760px"
                 format="webp"
                 class="block h-auto w-full"
               />
@@ -244,6 +403,7 @@ const showToc =
       }
     </article>
 
+    <!-- 右侧 230px SECTIONS 目录栏 -->
     {showToc && <Toc headings={headings} variant="desktop" />}
   </div>
 

@@ -15,7 +15,7 @@ const items = headings.filter(
 {
   items.length > 0 && variant === 'mobile' && (
     <details
-      class="toc-mobile mb-9 border xl:hidden"
+      class="toc-mobile mb-9 border lg:hidden"
       style="border-color: var(--border-ink); background-color: var(--bg-surface);"
       open
     >
@@ -63,7 +63,7 @@ const items = headings.filter(
   items.length > 0 && variant === 'desktop' && (
     <aside
       aria-label="侧边文章目录"
-      class="post-toc-rail hidden xl:block"
+      class="post-toc-rail hidden lg:block"
       data-toc-desktop
     >
       <div

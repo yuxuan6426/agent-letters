@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import JournalSidebar from '../components/JournalSidebar.astro';
 import { SITE } from '../config/site';
 import { withBase } from '../utils/url';
 ---
 
 <BaseLayout title="About" description={`关于 ${SITE.title} 的维护方式、静态架构与开源协议。`}>
-  <article>
+  <div class="editorial-shell">
+    <article class="editorial-main">
     <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
@@ -39,7 +41,8 @@ import { withBase } from '../utils/url';
           <strong>白底黑字高对比排版</strong>：参考 <em>Science</em> 与 <em>Nature</em>
           的页面风格，默认纯白 <code>#FFFFFF</code> 底面与纯黑 <code>#000000</code> /
           <code>#111111</code> 文字，仅在顶部眉线、分类标和链接处使用深红（<code>#B31B1B</code>）与深蓝
-          （<code>#006699</code>），正文保持 <code>720px</code> 居中单栏并支持手动切换深色模式。
+          （<code>#006699</code>），桌面端采用 <code>1280px</code> 宽幅网格（文章页为左元信息 +
+          中自适应正文 + 右目录三栏，列表页为主内容 + 侧导览双栏），移动端自动折叠为单栏，并支持手动切换深色模式。
         </li>
         <li>
           <strong>纯静态与可校验结构</strong>：基于 Astro 7、MDX、TypeScript 与 Tailwind CSS v4
@@ -67,5 +70,8 @@ import { withBase } from '../utils/url';
         <code>npm run mount-skill</code> 交给你的 Coding Agent 接管维护。
       </p>
     </div>
-  </article>
+    </article>
+
+    <JournalSidebar />
+  </div>
 </BaseLayout>

@@ -69,7 +69,7 @@ npm run mount-skill
 
 - **简洁文章 + GitHub AI 资料包**：文章正文保持清晰精炼，文末通过 `CaseBundleBox` 直连 `cases/<slug>/` 的完整排查文档（Raw URL）、脱敏复现文件与可复用脚本，并提供一键复制的「给 AI Agent 的一句话接入提示词」。
 - **白底黑字高对比排版**：默认纯白 `#FFFFFF` 底面与纯黑 `#000000` / `#111111` 文字，克制使用深红 `#B31B1B`（顶部 3px 装饰线与分类标签）与深蓝 `#006699`（正文链接与目录当前项指示线），直角边框，支持右上角手动切换深色模式（`#0E0E10`）。
-- **适合长文阅读的结构**：`720px` 居中单栏正文、文章开头独立 `Abstract` 摘要框、宽屏右侧可折叠 `SECTIONS` 目录（窄屏自动转为顶部折叠目录）、三线表、脚注以及文末 `Cite this letter`（Plain Text / BibTeX 一键复制）。
+- **桌面宽屏与移动端兼顾的期刊布局**：全站外框采用 `1280px` 宽幅网格——文章页在宽屏（`>= 1280px`）自动展开为 *Science* 风格三栏（左侧 210px 粘性元信息栏 + 中间自适应正文与 `Abstract` + 右侧 230px 原地可折叠 `SECTIONS` 目录），中小屏退化为双栏，移动端收拢为单栏；首页、标签、搜索与关于页在桌面端采用主内容 + 右侧 `JournalSidebar` 导览双栏，提供快捷搜索、主题索引与 AI Agent 一句话接入卡片。文末附三线表、脚注与 `Cite this letter`（Plain Text / BibTeX 一键复制）。
 - **数学公式、代码高亮与原色富媒体**：KaTeX 行内/块级公式、Shiki 双主题代码高亮与一键复制、原色 `<FigureLightbox />`（Astro 转 WebP + 灯箱）、`<LoopVideo />`、自定义控制条的 `<AudioPlayer />` 与 `<VideoPlayer />`（支持外部 HTTPS URL）。
 - **双轨自动部署与本地搜索**：内置 Pagefind 本地全文搜索（`/search/`，自动适配根路径与 Pages 子路径）、RSS 2.0、Sitemap、GitHub Pages 自动重部署、宝塔 `rsync` 同步与 `lychee` 死链检查。
 
@@ -122,7 +122,7 @@ npm run letter -- --help     # 查看 scaffold / scan / verify / status 技能�
 | 放文章本地配图（构建时自动转 WebP） | `src/assets/images/` |
 | 调整文章 Frontmatter 字段校验规则 | [src/content.config.ts](src/content.config.ts) |
 | 修改配色、字体、排版或代码/公式样式 | [src/styles/global.css](src/styles/global.css) |
-| 修改页眉、页脚、文章页、目录、资料包或引用框 | `src/layouts/`、[Toc.astro](src/components/Toc.astro)、[CaseBundleBox.astro](src/components/CaseBundleBox.astro)、[CiteBox.astro](src/components/CiteBox.astro) |
+| 修改页眉、页脚、文章页、侧导览栏、目录、资料包或引用框 | `src/layouts/`、[JournalSidebar.astro](src/components/JournalSidebar.astro)、[Toc.astro](src/components/Toc.astro)、[CaseBundleBox.astro](src/components/CaseBundleBox.astro)、[CiteBox.astro](src/components/CiteBox.astro) |
 | 修改发稿技能规范、模板或操作脚本 | `skills/agent-letters/` |
 | 调整构建部署或死链扫描流程 | [.github/workflows/deploy.yml](.github/workflows/deploy.yml)、[.github/workflows/link-check.yml](.github/workflows/link-check.yml)、[lychee.toml](lychee.toml) |
 

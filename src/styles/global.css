@@ -121,49 +121,118 @@ html.dark {
   text-underline-offset: 3px;
 }
 
-/* 严格 720px 主轴容器 */
+/* 全站 1280px 宽屏学术期刊容器（页眉 / 主体 / 页脚对齐同一外框） */
 .ink-container {
   width: 100%;
-  max-width: 720px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 
-/* 文章页响应双态网格：宽屏保持 720px 正文严格居中，右侧留白区放 SECTIONS 可折叠目录 */
+/* 非文章页（首页 / 标签 / 搜索 / 关于）宽屏主副双栏网格 */
+.editorial-shell {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 3rem;
+}
+
+.editorial-main {
+  min-width: 0;
+}
+
+.editorial-sidebar {
+  min-width: 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-ink);
+}
+
+@media (min-width: 1024px) {
+  .editorial-shell {
+    grid-template-columns: minmax(0, 1fr) 310px;
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .editorial-sidebar {
+    position: sticky;
+    top: 2rem;
+    padding-top: 0;
+    border-top: 0;
+    padding-left: 2rem;
+    border-left: 1px solid var(--border-ink);
+  }
+}
+
+/* 文章页 Science 经典三栏响应式网格：
+   <1024px: 单栏移动端
+   1024–1279px: 正文 + 右侧 SECTIONS 目录双栏
+   >=1280px: 左 210px 元信息栏 + 中自适应正文(~752px) + 右 230px SECTIONS 目录 */
 .post-shell {
   width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.post-meta-rail {
+  display: none;
 }
 
 .post-main {
   width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
+  min-width: 0;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
   .post-shell {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
-    column-gap: 2.25rem;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    column-gap: 2.5rem;
     align-items: start;
   }
 
   .post-main {
-    grid-column: 2;
-    margin-inline: 0;
+    grid-column: 1;
   }
 
   .post-toc-rail {
-    grid-column: 3;
+    grid-column: 2;
     position: sticky;
-    top: 2.25rem;
-    max-width: 244px;
-    max-height: calc(100dvh - 4.5rem);
+    top: 2rem;
+    max-height: calc(100dvh - 4rem);
     overflow-y: auto;
     padding-right: 0.25rem;
   }
 }
 
-/* 学术期刊正文排版（720px 纯白高对比印刷衬线） */
+@media (min-width: 1280px) {
+  .post-shell {
+    grid-template-columns: 210px minmax(0, 1fr) 230px;
+    column-gap: 2.75rem;
+    align-items: start;
+  }
+
+  .post-meta-rail {
+    display: block;
+    grid-column: 1;
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+    padding-right: 1rem;
+    border-right: 1px solid var(--border-ink);
+  }
+
+  .post-main {
+    grid-column: 2;
+  }
+
+  .post-toc-rail {
+    grid-column: 3;
+  }
+}
+
+/* 学术期刊正文排版（纯白高对比印刷衬线） */
 .prose {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
@@ -286,7 +355,7 @@ html.dark {
   margin: 2.5rem 0;
 }
 
-/* 出版级学术三线表 */
+/* 三线表 */
 .prose table {
   width: 100%;
   border-collapse: collapse;
@@ -318,7 +387,7 @@ html.dark {
   border-bottom: 0;
 }
 
-/* 脚注与参考文献区 */
+/* 脚注区 */
 .prose .footnotes {
   margin-top: 3rem;
   padding-top: 1.25rem;
@@ -364,7 +433,7 @@ html.dark {
   color: var(--fg-ink);
 }
 
-/* Shiki 语法高亮代码块（纯冷灰底面 + 0px 锐利直角） */
+/* Shiki 语法高亮代码块（冷灰底面 + 0px 直角） */
 .code-block-shell {
   position: relative;
   margin: 1.85rem 0;
@@ -457,7 +526,7 @@ html.dark .astro-code span {
   font-size: 1.03em;
 }
 
-/* Nature / Science 学术图注（粗黑导语 Fig. 1 | + 衬线说明） */
+/* 学术图注（粗黑导语 Fig. 1 | + 衬线说明） */
 .ink-figure {
   margin: 2.15rem 0;
 }
@@ -485,7 +554,7 @@ html.dark .astro-code span {
   font-weight: 400;
 }
 
-/* 锐利直角进度条（AudioPlayer / VideoPlayer 共用） */
+/* 直角进度条（AudioPlayer / VideoPlayer 共用） */
 .ink-range {
   -webkit-appearance: none;
   appearance: none;
@@ -565,7 +634,7 @@ dialog.ink-lightbox[open] {
   justify-content: center;
 }
 
-/* Nature 风格右侧 SECTIONS 滚动高亮（蓝色激活竖线 + 纯黑文字） */
+/* 右侧 SECTIONS 滚动高亮（蓝色激活竖线 + 纯黑文字） */
 .toc-link {
   display: block;
   padding: 0.25rem 0 0.25rem 0.75rem;

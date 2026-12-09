@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import JournalSidebar from '../components/JournalSidebar.astro';
 import { SITE } from '../config/site';
 import {
   estimateReadingTime,
@@ -14,7 +15,8 @@ const grouped = groupPostsByYear(posts);
 ---
 
 <BaseLayout>
-  <section>
+  <div class="editorial-shell">
+    <section class="editorial-main">
     <header class="mb-10 border-b pb-6" style="border-color: var(--border-ink);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
@@ -137,5 +139,8 @@ const grouped = groupPostsByYear(posts);
         </div>
       )
     }
-  </section>
+    </section>
+
+    <JournalSidebar />
+  </div>
 </BaseLayout>

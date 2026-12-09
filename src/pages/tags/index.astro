@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import JournalSidebar from '../../components/JournalSidebar.astro';
 import { getPublishedPosts, getTagCounts } from '../../utils/posts';
 import { withBase } from '../../utils/url';
 
@@ -8,7 +9,8 @@ const tags = getTagCounts(posts);
 ---
 
 <BaseLayout title="标签索引" description="按主题标签浏览全部归档文章。">
-  <section>
+  <div class="editorial-shell">
+    <section class="editorial-main">
     <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
@@ -51,5 +53,8 @@ const tags = getTagCounts(posts);
         </ul>
       )
     }
-  </section>
+    </section>
+
+    <JournalSidebar />
+  </div>
 </BaseLayout>
