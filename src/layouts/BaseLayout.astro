@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../config/site';
+import { stripBase, withBase } from '../utils/url';
 
 interface Props {
   title?: string;
@@ -11,8 +12,8 @@ interface Props {
 const { title, description = SITE.description, fullWidthMain = false } = Astro.props;
 
 const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
+const currentPath = stripBase(Astro.url.pathname);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
-const currentPath = Astro.url.pathname;
 const currentYear = new Date().getFullYear();
 
 function isNavActive(href: string): boolean {
@@ -32,12 +33,12 @@ function isNavActive(href: string): boolean {
     <meta name="author" content={SITE.author} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link
       rel="alternate"
       type="application/rss+xml"
       title={`${SITE.title} RSS`}
-      href="/rss.xml"
+      href={withBase('/rss.xml')}
     />
     {SITE.fontPreconnectOrigins.map((origin) => <link rel="preconnect" href={origin} crossorigin />)}
     <link rel="stylesheet" href={SITE.fontStylesheetUrl} />
@@ -53,7 +54,7 @@ function isNavActive(href: string): boolean {
     </script>
   </head>
   <body class="flex min-h-dvh flex-col">
-    <!-- Science 标志性顶部 3px 深红期刊眉线 -->
+    <!-- 顶部 3px 深红装饰线 -->
     <div
       class="w-full"
       style="height: 3px; background-color: var(--accent-journal);"
@@ -65,7 +66,7 @@ function isNavActive(href: string): boolean {
       <header class="ink-container pt-6">
         <div class="flex flex-wrap items-baseline justify-between gap-4 pb-4">
           <a
-            href="/"
+            href={withBase('/')}
             class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 no-underline transition-opacity hover:opacity-80"
             style="color: var(--fg-ink);"
           >
@@ -94,7 +95,7 @@ function isNavActive(href: string): boolean {
             <button
               id="theme-toggle"
               type="button"
-              aria-label="切换纯白与深黑阅读模式"
+              aria-label="切换明暗阅读模式"
               class="inline-flex cursor-pointer items-center border px-2.5 py-1 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors hover:opacity-85"
               style="border-color: var(--border-strong); color: var(--fg-ink); background-color: var(--bg-paper);"
             >
@@ -114,7 +115,7 @@ function isNavActive(href: string): boolean {
                 const active = isNavActive(item.href);
                 return (
                   <a
-                    href={item.href}
+                    href={withBase(item.href)}
                     aria-current={active ? 'page' : undefined}
                     class="no-underline transition-colors hover:underline underline-offset-4"
                     style={`color: ${active ? 'var(--fg-ink)' : 'var(--fg-muted)'}; font-weight: ${active ? '700' : '500'};`}
@@ -135,7 +136,7 @@ function isNavActive(href: string): boolean {
             >
               GitHub
             </a>
-            <a href="/rss.xml" class="journal-link">RSS</a>
+            <a href={withBase('/rss.xml')} class="journal-link">RSS</a>
           </div>
         </nav>
       </header>
@@ -162,8 +163,8 @@ function isNavActive(href: string): boolean {
           © {currentYear} {SITE.author} · {SITE.title} · Code MIT / Content CC BY 4.0
         </span>
         <div class="flex items-center gap-4 font-mono text-[11px]">
-          <a href="/rss.xml" class="journal-link">RSS</a>
-          <a href="/sitemap-index.xml" class="journal-link">Sitemap</a>
+          <a href={withBase('/rss.xml')} class="journal-link">RSS</a>
+          <a href={withBase('/sitemap-index.xml')} class="journal-link">Sitemap</a>
           <a
             href={SITE.repoUrl}
             target="_blank"

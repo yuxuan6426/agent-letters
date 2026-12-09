@@ -3,9 +3,11 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata, MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Toc from '../components/Toc.astro';
+import CaseBundleBox from '../components/CaseBundleBox.astro';
 import CiteBox from '../components/CiteBox.astro';
 import { SITE } from '../config/site';
 import { formatDate, type PostEntry, type ReadingStats } from '../utils/posts';
+import { withBase } from '../utils/url';
 
 interface Props {
   slug: string;
@@ -14,6 +16,7 @@ interface Props {
   category?: string;
   author?: string;
   agent?: string;
+  caseDir?: string;
   pubDate: Date;
   updatedDate?: Date;
   tags?: string[];
@@ -34,6 +37,7 @@ const {
   category = 'LETTER',
   author = SITE.author,
   agent,
+  caseDir,
   pubDate,
   updatedDate,
   tags = [],
@@ -54,7 +58,6 @@ const showToc =
 <BaseLayout title={title} description={description} fullWidthMain={true}>
   <div class="post-shell">
     <article class="post-main" data-pagefind-body>
-      <!-- Science / Nature 论文前置区 -->
       <header class="mb-9 border-b-2 pb-8" style="border-color: var(--border-strong);">
         <div
           class="mb-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs"
@@ -132,7 +135,7 @@ const showToc =
                 {tags.map((tag) => (
                   <li>
                     <a
-                      href={`/tags/${encodeURIComponent(tag)}/`}
+                      href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
                       class="journal-link inline-block border px-2 py-0.5 font-mono text-[11px] no-underline transition-colors"
                       style="border-color: var(--border-ink); background-color: var(--bg-paper);"
                     >
@@ -188,6 +191,8 @@ const showToc =
         <slot />
       </div>
 
+      {caseDir && <CaseBundleBox caseDir={caseDir} title={title} />}
+
       <CiteBox title={title} author={author} agent={agent} pubDate={pubDate} slug={slug} />
 
       {
@@ -200,7 +205,7 @@ const showToc =
           >
             <div>
               {prevPost && (
-                <a href={`/posts/${prevPost.id}/`} class="group block no-underline">
+                <a href={withBase(`/posts/${prevPost.id}/`)} class="group block no-underline">
                   <span
                     class="block font-sans text-[11px] font-semibold tracking-[0.1em] uppercase"
                     style="color: var(--fg-subtle);"
@@ -218,7 +223,7 @@ const showToc =
             </div>
             <div class="sm:text-right">
               {nextPost && (
-                <a href={`/posts/${nextPost.id}/`} class="group block no-underline">
+                <a href={withBase(`/posts/${nextPost.id}/`)} class="group block no-underline">
                   <span
                     class="block font-sans text-[11px] font-semibold tracking-[0.1em] uppercase"
                     style="color: var(--fg-subtle);"

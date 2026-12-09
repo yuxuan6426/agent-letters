@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBasePath } from '../utils/url';
+
+const basePath = getBasePath();
 ---
 
 <BaseLayout title="全文搜索" description="基于 Pagefind 的本地静态全文检索。">
-  <section>
+  <section data-search-root data-base={basePath}>
     <header class="mb-8 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
         class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
@@ -70,10 +73,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <script is:inline>
     (() => {
+      const root = document.querySelector('[data-search-root]');
       const input = document.getElementById('ink-search-input');
       const status = document.getElementById('ink-search-status');
       const resultsEl = document.getElementById('ink-search-results');
-      if (!input || !status || !resultsEl) return;
+      if (!root || !input || !status || !resultsEl) return;
+
+      const base = root.getAttribute('data-base') || '/';
+      const baseNoSlash = base === '/' ? '' : base.replace(/\/+$/, '');
+
+      const resolveResultUrl = (rawUrl) => {
+        if (!rawUrl || !baseNoSlash) return rawUrl;
+        if (rawUrl.startsWith(base)) return rawUrl;
+        if (rawUrl.startsWith('/')) return `${baseNoSlash}${rawUrl}`;
+        return `${base}${rawUrl}`;
+      };
 
       let pagefind = null;
       let loadError = false;
@@ -82,7 +96,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       async function loadPagefind() {
         if (pagefind || loadError) return pagefind;
         try {
-          const mod = await import('/pagefind/pagefind.js');
+          const mod = await import(`${base}pagefind/pagefind.js`);
           if (typeof mod.init === 'function') {
             await mod.init();
           }
@@ -125,6 +139,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         const fragment = document.createDocumentFragment();
         for (const item of items) {
+          const targetUrl = resolveResultUrl(item.url);
           const li = document.createElement('li');
           li.className = 'py-5';
           li.style.borderColor = 'var(--border-ink)';
@@ -132,14 +147,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           const meta = document.createElement('div');
           meta.className = 'mb-1 font-mono text-[11px]';
           meta.style.color = 'var(--fg-subtle)';
-          meta.textContent = item.meta?.date || item.url;
+          meta.textContent = item.meta?.date || targetUrl;
 
           const h2 = document.createElement('h2');
           h2.className = 'm-0 font-display text-lg font-bold leading-snug';
           const a = document.createElement('a');
-          a.href = item.url;
+          a.href = targetUrl;
           a.className = 'journal-link';
-          a.textContent = item.meta?.title || item.url;
+          a.textContent = item.meta?.title || targetUrl;
           h2.appendChild(a);
 
           const excerpt = document.createElement('p');

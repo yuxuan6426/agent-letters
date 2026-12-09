@@ -7,6 +7,7 @@ import {
   getPublishedPosts,
   groupPostsByYear,
 } from '../utils/posts';
+import { withBase } from '../utils/url';
 
 const posts = await getPublishedPosts();
 const grouped = groupPostsByYear(posts);
@@ -83,7 +84,7 @@ const grouped = groupPostsByYear(posts);
 
                       <h3 class="m-0 font-display text-[1.4rem] leading-snug font-bold tracking-[-0.015em]">
                         <a
-                          href={`/posts/${post.id}/`}
+                          href={withBase(`/posts/${post.id}/`)}
                           class="no-underline underline-offset-4 transition-colors hover:underline"
                           style="color: var(--fg-ink);"
                         >
@@ -117,7 +118,7 @@ const grouped = groupPostsByYear(posts);
                           <div class="flex flex-wrap gap-1.5">
                             {post.data.tags.map((tag) => (
                               <a
-                                href={`/tags/${encodeURIComponent(tag)}/`}
+                                href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
                                 class="journal-link border px-2 py-0.5 font-mono text-[11px] no-underline"
                                 style="border-color: var(--border-ink); background-color: var(--bg-paper);"
                               >

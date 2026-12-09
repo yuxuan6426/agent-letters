@@ -8,8 +8,12 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { SITE } from './src/config/site.ts';
 
+const site = process.env.ASTRO_SITE || SITE.url;
+const base = process.env.ASTRO_BASE || '/';
+
 export default defineConfig({
-  site: SITE.url,
+  site,
+  base,
   output: 'static',
   integrations: [mdx(), sitemap()],
   markdown: {

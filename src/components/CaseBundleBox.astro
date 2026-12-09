@@ -1,0 +1,128 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  caseDir: string;
+  title: string;
+}
+
+const { caseDir, title } = Astro.props;
+
+const cleanDir = caseDir.replace(/^\/+|\/+$/g, '');
+const repoBase = SITE.repoUrl.replace(/\/+$/, '').replace(/\.git$/, '');
+const repoMatch = repoBase.match(/github\.com\/([^/]+\/[^/]+)/i);
+const repoSlug = repoMatch ? repoMatch[1] : 'yuxuan6426/agent-letters';
+
+const treeUrl = `${repoBase}/tree/main/${cleanDir}`;
+const rawSolutionUrl = `https://raw.githubusercontent.com/${repoSlug}/main/${cleanDir}/solution.md`;
+const rawPromptUrl = `https://raw.githubusercontent.com/${repoSlug}/main/${cleanDir}/agent-prompt.md`;
+const triggerUrl = `${repoBase}/tree/main/${cleanDir}/trigger`;
+const scriptsUrl = `${repoBase}/tree/main/${cleanDir}/scripts`;
+
+const oneLinePrompt = `请阅读 ${rawSolutionUrl}（需要对照样本或复用脚本时查看同目录 ${triggerUrl} 与 ${scriptsUrl}），按里面的完整步骤帮我排查并解决与「${title}」相关的问题，完成后执行验证。`;
+---
+
+<section
+  aria-label="AI Agent 配套资料包"
+  class="mt-12 border-t-2 pt-6"
+  style="border-color: var(--border-strong);"
+  data-case-bundle
+  data-pagefind-ignore
+>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <span
+        class="font-sans text-[11px] font-bold tracking-[0.14em] uppercase"
+        style="color: var(--accent-journal);"
+      >
+        AI-Native Case Bundle
+      </span>
+      <h2
+        class="m-0 mt-0.5 font-sans text-sm font-bold"
+        style="color: var(--fg-ink);"
+      >
+        配套解决方案资料包与 AI Agent 一句话接入
+      </h2>
+    </div>
+
+    <button
+      type="button"
+      data-bundle-copy
+      class="cursor-pointer border px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wider uppercase transition-colors hover:opacity-80"
+      style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
+    >
+      复制提示词
+    </button>
+  </div>
+
+  <div
+    class="border p-4"
+    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+  >
+    <p
+      class="m-0 font-mono text-xs leading-relaxed break-all"
+      style="color: var(--fg-body);"
+      data-bundle-prompt
+    >
+      {oneLinePrompt}
+    </p>
+  </div>
+
+  <div
+    class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs"
+    style="color: var(--fg-subtle);"
+  >
+    <a href={treeUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+      GitHub 目录 ({cleanDir}) ↗
+    </a>
+    <a href={rawSolutionUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+      solution.md (Raw) ↗
+    </a>
+    <a href={rawPromptUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+      agent-prompt.md (Raw) ↗
+    </a>
+    <a href={triggerUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+      trigger/ ↗
+    </a>
+    <a href={scriptsUrl} target="_blank" rel="noopener noreferrer" class="journal-link">
+      scripts/ ↗
+    </a>
+  </div>
+</section>
+
+<script>
+  function initCaseBundles() {
+    const sections = document.querySelectorAll<HTMLElement>('[data-case-bundle]');
+    for (const sec of sections) {
+      if (sec.dataset.bundleBound === 'true') continue;
+      sec.dataset.bundleBound = 'true';
+
+      const btn = sec.querySelector<HTMLButtonElement>('[data-bundle-copy]');
+      const promptEl = sec.querySelector<HTMLElement>('[data-bundle-prompt]');
+      if (!btn || !promptEl) continue;
+
+      btn.addEventListener('click', async () => {
+        const text = promptEl.textContent?.trim() ?? '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '已复制';
+          btn.style.backgroundColor = 'var(--accent-bg)';
+          btn.style.color = 'var(--accent-fg)';
+          window.setTimeout(() => {
+            btn.textContent = '复制提示词';
+            btn.style.backgroundColor = 'var(--bg-paper)';
+            btn.style.color = 'var(--fg-ink)';
+          }, 1800);
+        } catch {
+          btn.textContent = '复制失败';
+          window.setTimeout(() => {
+            btn.textContent = '复制提示词';
+          }, 1800);
+        }
+      });
+    }
+  }
+
+  initCaseBundles();
+</script>

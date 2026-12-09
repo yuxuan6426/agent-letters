@@ -1,20 +1,22 @@
 # AGENTS.md — Agent Letters 开发、写作与文档维护指南
 
-本文档是面向 AI Coding Agent 的唯一规范来源。接手本仓库的任意改动（初始化站点、写文章、改样式、修 Bug 或调整 CI）前，请先通读对应章节。
+本文档是面向 AI Coding Agent 的唯一规范来源。接手本仓库的任意改动（初始化站点、写文章、打包案例资料、改样式、修 Bug 或调整 CI）前，请先通读对应章节。
 
 ---
 
 ## 1. 项目边界与基本要求
 
 - **纯静态架构（SSG）**：基于 Astro 7 + MDX + Tailwind CSS v4 + TypeScript 构建，输出纯静态文件到 `dist/`。不要引入数据库、动态服务端渲染或后台管理系统。
-- **文本可校验**：所有文章、配置与组件均以纯文本托管在 Git 中，任何提交前必须通过本地类型检查和完整构建。
-- **不在宝塔服务器跑 Node 构建**：线上更新一律由 GitHub Actions 构建 `dist/` 后通过 `rsync` 同步到静态目录。
+- **双轨静态输出兼容**：`astro.config.mjs` 支持通过环境变量 `ASTRO_SITE` 和 `ASTRO_BASE` 切换输出路径，所有站内链接与 Pagefind 加载均通过 `src/utils/url.ts` 的 `withBase()` 适配，确保根路径（如 `https://letters.yuxuan.wiki/`）与 GitHub Pages 子路径（如 `https://yuxuan6426.github.io/agent-letters/`）均可零 404 运行。
+- **文本可校验**：所有文章、配置与组件均以纯文本托管在 Git 中，任何提交前必须通过本地类型检查和双轨构建。
+- **不在宝塔服务器跑 Node 构建**：线上更新由 GitHub Actions 完成静态构建后同步部署。
 - **不向 Git 提交大体积音视频**：`.mp4`、`.webm`、`.mp3`、`.wav`、`.flac` 或大型 `.gif` 一律通过外部 HTTPS 链接引用，不直接放进仓库。
 
 ---
 
-## 2. 首次接入与初始化步骤（新建个人站点时）
+## 2. 首次接入、初始化与多 Agent 技能挂载
 
+### 2.1 新建个人站点初始化
 当用户要求“克隆并改成我的个人博客”时，按以下顺序执行：
 
 1. 安装依赖：`npm install`。
@@ -30,8 +32,15 @@
    ```
    - 如需调整导航、简介或字体 CDN，直接编辑 [src/config/site.ts](src/config/site.ts)。
    - `astro.config.mjs` 会自动读取 `src/config/site.ts` 中的 `SITE.url`，无需重复改两处。
-3. 执行完整构建验证：`npm run build`。
-4. 按用户指定的平台完成部署（宝塔配置见 [docs/deploy-baota.md](docs/deploy-baota.md)；Cloudflare Pages / Vercel / Netlify 设置构建命令 `npm run build`、输出目录 `dist`）。
+3. 执行双轨构建验证：`npm run letter -- verify`（或单轨 `npm run build`）。
+4. 按需挂载内置发稿技能：`npm run mount-skill`（向本机 Antigravity / Codex / Claude Code 安装 `<= 14` 行纯转发 `SKILL.md`）。
+
+### 2.2 日常调用内置技能写文章与发布
+仓内内置完整多 Agent 写作与发布技能 [skills/agent-letters/SKILL.md](skills/agent-letters/SKILL.md)，提供四条确定性脚本命令：
+- `npm run letter -- scaffold --slug <slug> --title "<标题>" --description "<摘要>" --with-case`：生成精简文章与 `cases/<slug>/` 配套资料包骨架；
+- `npm run letter -- scan --slug <slug>`：扫描文章与资料包中是否误含密钥、Token、私钥或私密路径；
+- `npm run letter -- verify`：依次验证 GitHub Pages 子路径构建与根路径构建；
+- `npm run letter -- status`：查看本地 Git、三端轻链接与最近 GitHub Actions 运行状态。
 
 ---
 
@@ -39,14 +48,20 @@
 
 ```text
 agent-letters/
-├── astro.config.mjs                 # Astro 7 配置、unified() KaTeX、Shiki 双主题、Sitemap
-├── package.json                     # 依赖与脚本（build 串联 check + build + pagefind）
+├── astro.config.mjs                 # Astro 7 配置、ASTRO_SITE/ASTRO_BASE、unified() KaTeX、Shiki、Sitemap
+├── package.json                     # 依赖与脚本（build / init-site / letter / mount-skill）
 ├── pagefind.yml                     # Pagefind 搜索排除规则（跳过 .katex-mathml 等）
 ├── lychee.toml                      # CI 死链检查配置
 ├── scripts/init-site.mjs            # 非交互站点初始化脚本（npm run init-site）
+├── skills/agent-letters/            # 开源内置多 Agent 写作与维护技能套件
+│   ├── SKILL.md                     # 技能入口说明
+│   ├── references/                  # workflow.md / article-template.md / sanitization.md
+│   ├── templates/                   # letter.mdx / solution.md / agent-prompt.md
+│   └── scripts/                     # letter-ops.mjs / mount-skill.mjs
+├── cases/                           # 每篇文章配套的 AI-Native 资料包（solution.md / agent-prompt.md / trigger/ / scripts/）
 ├── AGENTS.md                        # 本文件：Agent 开发、写作与文档维护总规范
 ├── CLAUDE.md                        # Claude Code 自动发现入口（指向 AGENTS.md）
-├── README.md                        # 仓库首页说明与一句话接入入口
+├── README.md                        # 仓库首页说明、一句话接入入口与技能说明
 ├── LICENSE                          # MIT License（代码与组件）
 ├── src/
 │   ├── config/site.ts               # 站点名称、简介、作者、域名、仓库链接、导航与字体 CDN
@@ -56,9 +71,10 @@ agent-letters/
 │   ├── styles/global.css            # 白底(#FFFFFF)/深色(#0E0E10)配色变量、字体与排版规则
 │   ├── layouts/
 │   │   ├── BaseLayout.astro         # 顶部 3px 深红装饰线、页眉导航、字体加载、明暗切换、页脚
-│   │   └── PostLayout.astro         # 720px 正文主栏、Abstract 框、SECTIONS 目录、代码复制、引用框
+│   │   └── PostLayout.astro         # 720px 正文主栏、Abstract 框、SECTIONS 目录、代码复制、CaseBundleBox、引用框
 │   ├── components/
 │   │   ├── Toc.astro                # 宽屏右侧可折叠目录 + 窄屏顶部 <details> 目录
+│   │   ├── CaseBundleBox.astro      # AI-Native 配套资料包链接与一句话 Agent 提示词复制框
 │   │   ├── CiteBox.astro            # 文末 Plain Text / BibTeX 一键复制引用框
 │   │   └── media/
 │   │       ├── FigureLightbox.astro # 原色图片优化、图注与 <dialog> 放大灯箱
@@ -69,12 +85,14 @@ agent-letters/
 │   │   ├── index.astro              # 按年份分组的文章列表
 │   │   ├── posts/[...slug].astro    # 文章详情页路由
 │   │   ├── tags/                    # 标签列表（/tags/）与单标签归档（/tags/[tag]/）
-│   │   ├── search.astro             # Pagefind 本地静态全文搜索页
+│   │   ├── search.astro             # Pagefind 本地静态全文搜索页（兼容 base 前缀）
 │   │   ├── about.astro              # 关于页面
 │   │   └── rss.xml.ts               # RSS 2.0 订阅源
-│   └── utils/posts.ts               # 文章过滤排序、中英阅读时长计算、标签统计与上下篇
+│   └── utils/
+│       ├── posts.ts                 # 文章过滤排序、中英阅读时长计算、标签统计与上下篇
+│       └── url.ts                   # withBase / stripBase 站内路径前缀适配工具
 ├── .github/workflows/
-│   ├── deploy.yml                   # 自动检查构建 + rsync 增量同步至宝塔静态目录
+│   ├── deploy.yml                   # 双任务自动构建：GitHub Pages 自动部署 + 宝塔根路径构件/rsync 同步
 │   └── link-check.yml               # PR 与每周定时 lychee 死链检查
 └── docs/
     ├── deploy-baota.md              # 宝塔纯静态站点与专用 SSH 账号配置步骤
@@ -85,10 +103,12 @@ agent-letters/
 
 ## 4. 新增与编辑文章规范
 
-### 4.1 路径与命名
-- 存放位置：`src/content/posts/`，支持直接平铺（`fix-powershell-quoting.mdx`）或按目录归档（`2026/fix-powershell-quoting.mdx`）。
-- 路由映射：`src/content/posts/<slug>.mdx` 自动生成 `/posts/<slug>/`。
-- 文件名只用小写英文字母、数字和连字符（kebab-case），避免空格或中文进入 URL。
+### 4.1 路径、命名与双层资料包
+- 文章路径：`src/content/posts/<slug>.mdx`（或按年归档 `src/content/posts/2026/<slug>.mdx`），映射为 `/posts/<slug>/`。
+- 文件名只用小写英文字母、数字和连字符（kebab-case）。
+- 当文章记录的是一个具体技术/协作问题解法时，推荐启用双层结构：
+  - 正文 `src/content/posts/<slug>.mdx` 保持简洁清晰，并在 Frontmatter 填入 `caseDir: cases/<slug>`；
+  - 完整排查步骤、脱敏触发文件与可复用脚本存放在 `cases/<slug>/{solution.md,agent-prompt.md,trigger/,scripts/}`，并在正文与 `CaseBundleBox` 中给出面向 AI Agent 的一句话接入提示词。
 
 ### 4.2 Frontmatter 字段（由 `src/content.config.ts` 的 Zod 规则校验）
 
@@ -100,6 +120,7 @@ agent-letters/
 | `category` | 否 | `LETTER` | 文章分类标签，建议用 `LETTER` / `DEBUG` / `NOTE` / `GUIDE` 等大写短词 |
 | `author` | 否 | `SITE.author` | 覆盖默认作者名 |
 | `agent` | 否 | — | 可选记录协助编写与验证的 Agent 名称，如 `Google Antigravity · Gemini 4 Neon (XHigh)` |
+| `caseDir` | 否 | — | 可选配套资料包路径（如 `cases/fix-powershell-quoting`），设置后文末自动显示 AI Agent 资料包与提示词卡片 |
 | `updatedDate` | 否 | — | 修订日期 |
 | `tags` | 否 | `[]` | 标签数组，自动生成 `/tags/<tag>/` 归档 |
 | `toc` | 否 | `true` | 是否显示目录 |
@@ -114,6 +135,7 @@ agent-letters/
   X_k = \sum_{n=0}^{N-1} x_n e^{-i 2\pi k n / N}
   $$
   ```
+- 文章正文中若需链接到站内其他页面（如搜索页），请使用相对路径（如 `[全文搜索](../../search/)`），避免在 GitHub Pages 子路径部署时失效。
 
 ### 4.4 图片与富媒体组件用法
 - **本地图片**：放到 `src/assets/images/`（单张源图建议控制在 500 KB 以内、宽边不超过 `1920px`），在 `.mdx` 中静态 `import` 后传给 `<FigureLightbox />`。Astro 会在构建时自动生成响应式 WebP 且保持原图色彩。
@@ -139,15 +161,17 @@ agent-letters/
 每次修改代码、配置、文档或文章后，必须先本地跑通：
 
 ```bash
-npx astro check && npm run build
+npm run letter -- verify
 ```
+
+（若仅需单轨快速校验，可运行 `npx astro check && npm run build`。）
 
 `npm run build` 会依次执行：
 1. `astro check`：TypeScript 与 Astro 模板类型检查（要求 0 error）。
 2. `astro build`：Frontmatter 校验、KaTeX 公式编译、图片转 WebP、Sitemap 与 RSS 生成。
 3. `pagefind --site dist`：生成静态全文搜索索引（依据 [pagefind.yml](pagefind.yml) 排除 `.katex-mathml`）。
 
-任一步报错时，必须定位根因并修复后重新跑通，再执行 `git commit` 和 `git push`。
+新增文章或 `cases/` 资料包时，推送前还需执行 `npm run letter -- scan` 确保零敏感凭据泄露。
 
 ### 5.2 本地开发与静态预览
 - 后台启动开发服务器：`npx astro dev --background`（状态与日志：`npx astro dev status`、`npx astro dev logs`、`npx astro dev stop`）。
@@ -161,10 +185,10 @@ npx astro check && npm run build
 
 | 代码 / 配置变更 | 必须同步更新的文档 |
 |---|---|
-| 修改 `src/content.config.ts` 的 Frontmatter 字段 | 更新 `AGENTS.md` 第 4.2 节字段表 |
-| 新增或改动 `package.json` 的 `scripts` 或 `scripts/*.mjs` 参数 | 更新 `README.md` 与 `AGENTS.md` 第 2、5 节 |
-| 修改 `src/components/media/` 组件的 Props 或路径 | 更新 `AGENTS.md` 第 4.4 节调用示例 |
-| 修改 `.github/workflows/deploy.yml` 的 Secrets 名称或同步方式 | 更新 `docs/deploy-baota.md` 与 `README.md` |
+| 修改 `src/content.config.ts` 的 Frontmatter 字段 | 更新 `AGENTS.md` 第 4.2 节字段表与 `skills/agent-letters/references/article-template.md` |
+| 新增或改动 `package.json` 的 `scripts` 或 `scripts/*.mjs` / `skills/*/scripts/*.mjs` 参数 | 更新 `README.md` 与 `AGENTS.md` 第 2、5 节 |
+| 修改 `src/components/media/` 或 `CaseBundleBox` 的 Props/路径 | 更新 `AGENTS.md` 第 3、4.4 节 |
+| 修改 `.github/workflows/deploy.yml` 的部署目标、Secrets 名称或同步方式 | 更新 `docs/deploy-baota.md`、`README.md` 与 `AGENTS.md` 第 7 节 |
 | 修改配色、页面布局或导航结构导致视觉明显变化 | 更新 `README.md`、`AGENTS.md` 目录说明，必要时重截 `docs/screenshots/preview-light.png` |
 | 正式域名完成 DNS 解析并可公开访问 | 从 `lychee.toml` 的 `exclude` 中移除该域名，恢复线上链接检查 |
 
@@ -172,7 +196,9 @@ npx astro check && npm run build
 
 ## 7. CI 与部署说明
 
-- [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：监听 `main` 分支推送与手动触发。运行 `npm ci && npm run build` 并检查关键产出文件；当仓库已配置 `BT_SSH_HOST`、`BT_SSH_USER`、`BT_SSH_PRIVATE_KEY`、`BT_REMOTE_DIR` 时，通过 `rsync -avz --delete --delay-updates` 同步 `dist/` 到宝塔目录；未配置 Secrets 时自动跳过同步并保留构建检查结果。
+- [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：监听 `main` 分支推送与手动触发，包含两个独立任务：
+  - `deploy-pages`：注入 `ASTRO_SITE=https://<owner>.github.io` 与 `ASTRO_BASE=/<repo>` 构建并自动部署至 GitHub Pages；
+  - `build-and-baota`：按根路径 `/` 构建并上传 `site-dist-root` 构件；当仓库已配置 `BT_SSH_HOST`、`BT_SSH_USER`、`BT_SSH_PRIVATE_KEY`、`BT_REMOTE_DIR` 时通过 `rsync -avz --delete --delay-updates` 增量同步至宝塔静态目录。
 - [.github/workflows/link-check.yml](.github/workflows/link-check.yml)：在 PR、每周定时与手动触发时使用 `lychee` 检查站内与站外链接，规则见 [lychee.toml](lychee.toml)。
 
 ## 官方参考

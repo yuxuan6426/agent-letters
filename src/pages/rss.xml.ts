@@ -2,6 +2,7 @@ import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { SITE } from '../config/site';
 import { getPublishedPosts } from '../utils/posts';
+import { withBase } from '../utils/url';
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
@@ -14,7 +15,7 @@ export async function GET(context: APIContext) {
       pubDate: post.data.pubDate,
       description: post.data.description,
       categories: post.data.tags,
-      link: `/posts/${post.id}/`,
+      link: withBase(`/posts/${post.id}/`),
     })),
     customData: `<language>${SITE.lang}</language>`,
   });

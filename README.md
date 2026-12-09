@@ -1,15 +1,17 @@
 # Agent Letters
 
-白底黑字学术期刊风格的 Astro 7 纯静态博客，面向 **AI Coding Agent 全程开发、写文章、校验与部署** 设计。由 [缪雨轩](https://github.com/yuxuan6426) 发起，用于记录与 AI Agent 协作过程中遇到的实际问题与解决方法，同时支持任何人直接交给自己的 Agent 克隆改名并上线。
+白底黑字学术期刊风格的 Astro 7 纯静态博客，面向 **AI Coding Agent 全程开发、写文章、校验与部署** 设计。由 [缪雨轩](https://github.com/yuxuan6426) 发起，用于记录与 AI Agent 协作过程中遇到的实际问题与解决方法——一个 Agent 踩坑跑通后，把精简正文、完整排查文档、脱敏复现文件、复用脚本和一句话提示词公开在仓库里，让后续的 AI 直接复用，不再重复试错。
 
-A pure static Astro 7 blog in *Science* / *Nature* white-ground typography, designed to be written, verified, and deployed by AI Coding Agents.
+A pure static Astro 7 blog in *Science* / *Nature* white-ground typography with a built-in multi-agent publishing skill suite (`skills/agent-letters/`).
 
 [![License: MIT](https://img.shields.io/badge/Code-MIT-000000?style=flat-square)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/Content-CC%20BY%204.0-006699?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
 [![Astro 7](https://img.shields.io/badge/Astro-7.4-B31B1B?style=flat-square)](https://astro.build)
 [![Static Output](https://img.shields.io/badge/Output-Static%20SSG-111111?style=flat-square)](astro.config.mjs)
 
-- **站点地址**：https://letters.yuxuan.wiki
+- **GitHub Pages 在线版**：https://yuxuan6426.github.io/agent-letters/
+- **主域名站点**：https://letters.yuxuan.wiki
+- **内置多 Agent 发稿技能**：[skills/agent-letters/SKILL.md](skills/agent-letters/SKILL.md)
 - **Agent 操作规范**：[AGENTS.md](AGENTS.md)（Claude Code 自动读取 [CLAUDE.md](CLAUDE.md)）
 - **宝塔静态部署指南**：[docs/deploy-baota.md](docs/deploy-baota.md)
 
@@ -21,10 +23,10 @@ A pure static Astro 7 blog in *Science* / *Nature* white-ground typography, desi
 
 将下面任意一句话直接发给 **Claude Code、Codex、Cursor、Windsurf、Google Antigravity** 等 Coding Agent，即可自动完成初始化、写文章或部署。
 
-### 1. 一句话克隆并部署成你自己的博客
+### 1. 一句话克隆、挂载技能并部署成你自己的博客
 
 ```text
-克隆 https://github.com/yuxuan6426/agent-letters，先阅读 AGENTS.md，用 npm run init-site 把站名改成「<你的站名>」、作者改成「<你的名字>」、域名改成 <https://你的域名>、仓库改成 <你的仓库地址> 并加上 --clean-demo 清空示例文章，跑通 npm run build 后帮我部署到 <Cloudflare Pages / Vercel / GitHub Pages / 宝塔>。
+克隆 https://github.com/yuxuan6426/agent-letters，先阅读 AGENTS.md，用 npm run init-site 把站名改成「<你的站名>」、作者改成「<你的名字>」、域名改成 <https://你的域名>、仓库改成 <你的仓库地址> 并加上 --clean-demo 清空示例文章，执行 npm run mount-skill 挂载本机发稿技能，跑通 npm run letter -- verify 后帮我部署到 <GitHub Pages / Cloudflare Pages / Vercel / 宝塔>。
 ```
 
 如果是在空白对话中，也可以先让 Agent 直接读取远程规范文件：
@@ -33,30 +35,43 @@ A pure static Astro 7 blog in *Science* / *Nature* white-ground typography, desi
 请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/AGENTS.md，按里面的步骤帮我把 Agent Letters 克隆到本地、初始化成我的个人博客并完成静态构建。
 ```
 
-### 2. 一句话让 Agent 总结问题并发布新文章
+### 2. 一句话把刚解决的问题写成文章 + AI 资料包并发布
 
 ```text
-按 AGENTS.md 的规范，把我们刚才解决的「<问题主题>」整理成一篇新文章放到 src/content/posts/，跑通 npm run build 校验通过后提交并推送。
+调用 agent-letters 技能，把我们刚才解决的「<问题主题>」整理成一篇简洁文章和配套 cases/<slug>/ 资料包（含 solution.md、脱敏 trigger/、复用 scripts/ 和一句话接入提示词），做完脱敏扫描与双轨构建校验后直接发布。
 ```
 
 ### 3. 一句话让 Agent 改动样式或排查问题
 
 ```text
-先读 AGENTS.md，帮我完成「<具体修改或报错排查>」，同步更新对应文档，跑通 npm run build 后提交。
+先读 AGENTS.md，帮我完成「<具体修改或报错排查>」，同步更新对应文档，跑通 npm run letter -- verify 后提交。
 ```
+
+---
+
+## 内置多 Agent 写作与维护技能套件（`skills/agent-letters/`）
+
+仓库自带开源的多 Agent 技能套件，运行一条命令即可向本机 **Antigravity (`~/.agents/skills`)**、**Codex (`~/.codex/skills`)** 与 **Claude Code (`~/.claude/skills`)** 挂载 `<= 14` 行纯转发轻链接：
+
+```bash
+npm run mount-skill
+```
+
+挂载完成后，你在本机任意项目处理完问题，随时呼出 `agent-letters` 即可自动执行：
+1. `npm run letter -- scaffold --slug <slug> --title "..." --description "..." --with-case`：同时生成精简文章 `src/content/posts/<slug>.mdx` 与 AI-Native 资料包 `cases/<slug>/{solution.md,agent-prompt.md,trigger/,scripts/}`；
+2. `npm run letter -- scan --slug <slug>`：扫描 API Key、Token、私钥或本机隐私路径，防止意外泄露；
+3. `npm run letter -- verify`：同时校验根路径 `/` 与 GitHub Pages 子路径 `/<repo>` 两套静态构建与 Pagefind 索引；
+4. 确认后提交推送，自动触发 GitHub Pages 重部署（并同步产出宝塔根路径 `dist/`）。
 
 ---
 
 ## 核心功能
 
-- **白底黑字高对比排版**：默认纯白 `#FFFFFF` 底面与纯黑 `#000000` / `#111111` 文字，克制使用深红 `#B31B1B`（顶部 3px 眉线与分类标签）与深蓝 `#006699`（正文链接与目录当前项指示线），直角边框，支持右上角手动切换深色模式（`#0E0E10`）。
+- **简洁文章 + GitHub AI 资料包**：文章正文保持清晰精炼，文末通过 `CaseBundleBox` 直连 `cases/<slug>/` 的完整排查文档（Raw URL）、脱敏复现文件与可复用脚本，并提供一键复制的「给 AI Agent 的一句话接入提示词」。
+- **白底黑字高对比排版**：默认纯白 `#FFFFFF` 底面与纯黑 `#000000` / `#111111` 文字，克制使用深红 `#B31B1B`（顶部 3px 装饰线与分类标签）与深蓝 `#006699`（正文链接与目录当前项指示线），直角边框，支持右上角手动切换深色模式（`#0E0E10`）。
 - **适合长文阅读的结构**：`720px` 居中单栏正文、文章开头独立 `Abstract` 摘要框、宽屏右侧可折叠 `SECTIONS` 目录（窄屏自动转为顶部折叠目录）、三线表、脚注以及文末 `Cite this letter`（Plain Text / BibTeX 一键复制）。
-- **数学公式与代码高亮**：基于 Astro 7 `unified()` 管线集成 KaTeX 行内/块级公式；代码块保留 Shiki `github-light` / `github-dark` 语法高亮与一键复制。
-- **富媒体 MDX 组件**：
-  - `<FigureLightbox />`：保留原图色彩，Astro 构建时自动转为响应式 WebP，支持学术图注（`Fig. N |`）与 `<dialog>` 灯箱放大；
-  - `<LoopVideo />`：用静音循环 MP4 / WebM 替代大体积 GIF，支持 `prefers-reduced-motion`；
-  - `<AudioPlayer />` 与 `<VideoPlayer />`：统一直角控制条（进度拖拽、时间显示、倍速、静音、全屏、多播放器互斥），默认通过外部 HTTPS URL 播放，不把大文件提交进 Git。
-- **本地搜索、订阅与自动发布**：纯静态构建，无数据库与动态后台；内置 Pagefind 本地全文搜索（`/search/`）、RSS 2.0（`/rss.xml`）、Sitemap、GitHub Actions 自动构建部署与 `lychee` 死链检查。
+- **数学公式、代码高亮与原色富媒体**：KaTeX 行内/块级公式、Shiki 双主题代码高亮与一键复制、原色 `<FigureLightbox />`（Astro 转 WebP + 灯箱）、`<LoopVideo />`、自定义控制条的 `<AudioPlayer />` 与 `<VideoPlayer />`（支持外部 HTTPS URL）。
+- **双轨自动部署与本地搜索**：内置 Pagefind 本地全文搜索（`/search/`，自动适配根路径与 Pages 子路径）、RSS 2.0、Sitemap、GitHub Pages 自动重部署、宝塔 `rsync` 同步与 `lychee` 死链检查。
 
 ---
 
@@ -70,7 +85,7 @@ cd agent-letters
 npm install
 ```
 
-### 一条命令改成你自己的站点（供人类或 Agent 调用）
+### 一条命令改成你自己的站点
 
 ```bash
 npm run init-site -- \
@@ -82,15 +97,15 @@ npm run init-site -- \
   --clean-demo
 ```
 
-可先加 `--dry-run` 预览将要修改的文件，或运行 `npm run init-site -- --help` 查看全部参数。
-
-### 常用开发与验证命令
+### 常用命令
 
 ```bash
-npm run dev       # 启动本地开发服务器：http://localhost:4321
-npm run check     # 运行 Astro 与 TypeScript 类型检查
-npm run build     # 完整检查与构建：astro check -> astro build -> pagefind --site dist
-npm run preview   # 本地预览 dist/ 构建结果（用于测试 /search/ 全文搜索）
+npm run dev                  # 启动本地开发服务器：http://localhost:4321
+npm run check                # 运行 Astro 与 TypeScript 类型检查
+npm run build                # 单轨构建：astro check -> astro build -> pagefind --site dist
+npm run preview              # 本地预览 dist/ 构建结果（测试 /search/ 全文搜索）
+npm run mount-skill          # 向 Antigravity / Codex / Claude Code 挂载本机发稿技能
+npm run letter -- --help     # 查看 scaffold / scan / verify / status 技能脚本用法
 ```
 
 ---
@@ -103,23 +118,25 @@ npm run preview   # 本地预览 dist/ 构建结果（用于测试 /search/ 全�
 |---|---|
 | 修改站名、作者、域名、导航或字体 CDN | [src/config/site.ts](src/config/site.ts)（或运行 `npm run init-site`） |
 | 新增、修改或删除文章 | `src/content/posts/*.md` 或 `*.mdx` |
+| 存放文章配套完整文档、脱敏复现文件与脚本 | `cases/<slug>/{solution.md,agent-prompt.md,trigger/,scripts/}` |
 | 放文章本地配图（构建时自动转 WebP） | `src/assets/images/` |
 | 调整文章 Frontmatter 字段校验规则 | [src/content.config.ts](src/content.config.ts) |
 | 修改配色、字体、排版或代码/公式样式 | [src/styles/global.css](src/styles/global.css) |
-| 修改页眉、页脚、文章页、目录或引用框 | `src/layouts/`、[src/components/Toc.astro](src/components/Toc.astro)、[src/components/CiteBox.astro](src/components/CiteBox.astro) |
-| 修改图片灯箱或音视频播放器组件 | `src/components/media/` |
+| 修改页眉、页脚、文章页、目录、资料包或引用框 | `src/layouts/`、[Toc.astro](src/components/Toc.astro)、[CaseBundleBox.astro](src/components/CaseBundleBox.astro)、[CiteBox.astro](src/components/CiteBox.astro) |
+| 修改发稿技能规范、模板或操作脚本 | `skills/agent-letters/` |
 | 调整构建部署或死链扫描流程 | [.github/workflows/deploy.yml](.github/workflows/deploy.yml)、[.github/workflows/link-check.yml](.github/workflows/link-check.yml)、[lychee.toml](lychee.toml) |
 
 ---
 
 ## 部署方式
 
-- **宝塔面板纯静态站点（不在服务器运行 Node 构建）**：按 [docs/deploy-baota.md](docs/deploy-baota.md) 创建纯静态站点和专用 SSH 部署账号，并在 GitHub Secrets 中配置连接信息。推送 `main` 后，GitHub Actions 自动完成检查、构建并通过 `rsync` 增量同步 `dist/`；构建失败不会影响线上旧版本。
-- **Cloudflare Pages / Vercel / Netlify / GitHub Pages**：直接绑定仓库，将构建命令设为 `npm run build`、输出目录设为 `dist` 即可。
+- **GitHub Pages（推送即自动上线）**：在仓库 **Settings → Pages** 将 Source 设为 **GitHub Actions**，每次推送 `main` 即自动构建并部署到 `https://<owner>.github.io/<repo>/`。
+- **宝塔面板纯静态站点（不在服务器运行 Node 构建）**：按 [docs/deploy-baota.md](docs/deploy-baota.md) 配置专用 SSH Secrets，推送 `main` 后同步 `dist/` 至宝塔静态目录（未配置 Secrets 时也会产出 `site-dist-root` 构件供手动或宝塔 MCP 同步）。
+- **Cloudflare Pages / Vercel / Netlify**：构建命令 `npm run build`，输出目录 `dist`。
 
 ---
 
 ## 开源协议
 
-- **代码、样式与组件**：[MIT License](LICENSE)
-- **文章正文内容**：除另有说明外，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，转载或引用请注明原作者与原文链接。
+- **代码、样式、组件与技能脚本**：[MIT License](LICENSE)
+- **文章正文与案例文档**：除另有说明外，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，转载或引用请注明原作者与原文链接。

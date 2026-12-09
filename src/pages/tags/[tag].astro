@@ -7,6 +7,7 @@ import {
   getPublishedPosts,
   getTagCounts,
 } from '../../utils/posts';
+import { withBase } from '../../utils/url';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -28,7 +29,7 @@ const { tag, posts } = Astro.props;
   <section>
     <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <div class="mb-2 font-sans text-xs font-medium">
-        <a href="/tags/" class="journal-link">← All Subjects · 全部标签</a>
+        <a href={withBase('/tags/')} class="journal-link">← All Subjects · 全部标签</a>
       </div>
       <h1
         class="m-0 font-display text-3xl font-bold tracking-[-0.02em]"
@@ -67,7 +68,7 @@ const { tag, posts } = Astro.props;
               </div>
               <h2 class="m-0 font-display text-xl leading-snug font-bold">
                 <a
-                  href={`/posts/${post.id}/`}
+                  href={withBase(`/posts/${post.id}/`)}
                   class="no-underline underline-offset-4 hover:underline"
                   style="color: var(--fg-ink);"
                 >

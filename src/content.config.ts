@@ -11,6 +11,7 @@ const posts = defineCollection({
       category: z.string().min(1).default('LETTER'),
       author: z.string().min(1).optional(),
       agent: z.string().min(1).optional(),
+      caseDir: z.string().min(1).optional(),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       tags: z.array(z.string().min(1)).default([]),

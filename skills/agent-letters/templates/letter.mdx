@@ -1,0 +1,41 @@
+---
+title: {{TITLE}}
+description: {{DESCRIPTION}}
+category: {{CATEGORY}}
+author: {{AUTHOR}}
+{{AGENT_LINE}}{{CASE_DIR_LINE}}pubDate: {{DATE}}
+tags:
+{{TAGS_YAML}}
+toc: true
+draft: false
+---
+
+用 1–2 句话说明这篇文章解决什么问题、在什么场景下遇到，以及最终验证通过的结果。
+
+## 1. 问题现象与触发条件
+
+描述具体的报错信息、异常表现与运行环境（操作系统、工具版本、最小复现条件）。完整脱敏日志可放到配套目录 `{{CASE_DIR_OR_NONE}}`。
+
+## 2. 排查过程与根因
+
+简明列出关键排查命令、排除过的假设以及最终确认的根因。
+
+## 3. 解决方案与验证
+
+给出最核心的配置修改、命令或脚本用法，以及修复后的实测验证结果。
+
+```bash
+# 在此处填入核心验证命令
+```
+
+## 4. 给 AI Agent 的一句话接入提示词
+
+将下面这句话直接发给你的 Coding Agent（Antigravity / Codex / Claude Code / Cursor），即可按本方案自动排查并修复同类问题：
+
+```text
+{{ONE_LINE_PROMPT}}
+```
+
+## 5. 适用边界与注意事项
+
+说明适用版本、平台差异或需要人工确认的前置条件。
