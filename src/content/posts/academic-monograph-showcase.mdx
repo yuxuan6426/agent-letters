@@ -1,6 +1,7 @@
 ---
 title: 纸墨排版与富媒体集成规范：综合渲染样文
-description: 全面验证 Astro 7 内容集合、720px 单栏学术排版、双态可折叠目录、中英混排、KaTeX 公式、Shiki 双主题代码块以及图片灯箱、循环动图、音频与视频播放器的综合样文。
+description: 全面验证 Astro 7 内容集合、Science / Nature 风格纯白底高对比学术期刊排版、双态可折叠 SECTIONS 目录、中英混排、KaTeX 数学公式、Shiki 双主题代码高亮、原色科学图版灯箱、循环动图、音频与视频播放器以及学术引用面板的综合样文。
+category: ARTICLE
 pubDate: 2026-12-09
 updatedDate: 2026-12-09
 tags:
@@ -19,22 +20,22 @@ import AudioPlayer from '../../components/media/AudioPlayer.astro';
 import VideoPlayer from '../../components/media/VideoPlayer.astro';
 import gridPlate from '../../assets/images/monograph-grid-plate.png';
 
-本文作为 **纸墨札记（INK & PAPER）** 的基准排版样张，用于同步核验静态站点在日间宣纸白（`#FAF9F6`）与夜间深炭黑（`#111113`）双色模式下的视觉一致性、长文可读性以及全部 MDX 富媒体组件的真实交互行为[^1]。
+本文作为 **纸墨札记（INK & PAPER）** 的基准排版样张，用于同步核验静态站点在默认纯白纸面（`#FFFFFF`）高对比黑字（`#000000` / `#111111`）与手动夜间深黑（`#0E0E10`）双模式下的期刊视觉一致性、长文可读性以及全部 MDX 富媒体组件的真实交互行为[^1]。
 
-## 1. 中英文混排与学术排版元素
+## 1. 中英文混排与期刊排版规范
 
-优秀的学术数字出版物（Digital Monograph）应在屏幕媒介上延续纸本印刷的克制秩序。中文字符呈方块密度，拉丁字母具备基线与升降部变化；正文采用 `Newsreader` 与 `Noto Serif SC` 的衬线组合，使中英文在同一行高（`1.88`）与 `720px` 阅读宽度下保持均匀的视觉灰度，而目录、导航、图号与播放器控制条则切换为无衬线体 `Inter` 与等宽体 `JetBrains Mono`，形成清晰的信息层级。
+高可读性的学术数字出版物应在屏幕媒介上延续 *Science* 与 *Nature* 式的印刷清晰度。主标题采用高对比展示衬线 `Playfair Display` 与 `Noto Serif SC`（700 粗黑），正文采用 `Source Serif 4` 与 `Noto Serif SC` 搭配 `1.85` 行高与 `720px` 居中主栏，使中英文在同一行内保持均匀墨度；眉标、目录、三线表与控件切换为 `Inter` 无衬线与 `JetBrains Mono` 等宽字体，并仅以克制的期刊深红（`#B31B1B`）标识类别眉线、学术深蓝（`#006699`）标识[全文搜索](/search/)与引用链接。
 
-> Typography exists to honor content. 在纸墨极简设计中，装饰性卡片与彩色阴影被刻意克制；留白、1px 细线（hairline）与字阶本身即构成页面骨架。
+> Typography exists to honor content. 在纯白纸面与高对比黑字的出版体系中，0px 锐利直角、粗黑结构分隔线与精准字阶取代了一切装饰性卡片堆砌。
 
-下表以学术三线表样式列出本站核心排版维度与设计基准：
+下表以出版级三线表样式列出本站核心排版维度与设计基准：
 
 | 排版维度 | 规范参数 | 适用场景 |
 |---|---|---|
-| 正文主栏宽度 | `720px` 居中单栏 | 长文正文、公式推导、代码块与图注 |
-| 目录交互形态 | 宽屏右侧粘性可折叠 / 中小屏顶部 `<details>` | 长文结构定位与沉浸式阅读切换 |
-| 字体层次 | 衬线正文 / 无衬线界面 / 等宽代码与时间码 | 中英文混排与技术文档信息分层 |
-| 静态检索与分发 | Pagefind 分片索引 + RSS 2.0 + Sitemap | 零后端依赖的全站全文检索与订阅 |
+| 正文主栏宽度 | `720px` 居中单栏 | 长文正文、公式推导、代码块与科学图版 |
+| 目录交互形态 | 宽屏右侧 `SECTIONS` 粘性可折叠 / 中小屏顶部 `<details>` | 长文结构定位与沉浸式阅读切换 |
+| 字体与色彩层次 | 纯白 `#FFFFFF` 底 / 纯黑字 / 深红类别 / 学术蓝链 | *Science* / *Nature* 双刊融合出版观感 |
+| 静态检索与引用 | Pagefind 分片索引 + RSS 2.0 + `Cite this article` | 零后端依赖的全站全文检索与 BibTeX 引用 |
 
 ## 2. 行内与块级 KaTeX 数学公式
 
@@ -48,7 +49,7 @@ $$
 X_k = \sum_{n=0}^{N-1} x_n \exp\!\left(-i \frac{2\pi}{N} k n\right), \qquad k = 0, 1, \dots, N-1
 $$
 
-二阶线性阻尼谐振系统的归一化微分方程与频域传递函数幅值如下（与下文 `Fig. 1` 图版对应）：
+二阶线性阻尼谐振系统的归一化微分方程与频域传递函数幅值如下（与下文 `Fig. 1` 原色科学图版对应）：
 
 $$
 \frac{\mathrm{d}^2 x}{\mathrm{d}t^2} + 2\zeta \omega_0 \frac{\mathrm{d}x}{\mathrm{d}t} + \omega_0^2 x = 0, \qquad
@@ -66,7 +67,7 @@ $$
 
 ## 3. 多语言代码块与 Shiki 双主题高亮
 
-代码块在日间与夜间模式间自动切换 `github-light` 与 `github-dark` 配色，顶栏统一展示语言标识与单色「复制」按钮。
+代码块保持完整的 Shiki `github-light` / `github-dark` 语法着色，并落于纯冷灰 `#F7F7F7`（暗色 `#151518`）直角容器中，顶栏提供语言标识与一键 `Copy` 按钮。
 
 ### 3.1 TypeScript：构建期静态门控示例
 
@@ -108,17 +109,17 @@ npx astro check && npm run build
 
 ## 4. 富媒体 MDX 组件综合验证
 
-为兼顾 Git 仓库长期轻量化与阅读体验，文章插图交由 Astro 构建期原生转为 WebP，大体积动图、音频与视频统一通过外部静态 URL 挂载至纸墨定制组件。
+文章插图保留完整原图色彩并交由 Astro 构建期原生转为响应式 WebP，大体积动图、音频与视频统一通过外部静态 URL 挂载至直角出版风定制组件。
 
-### 4.1 原生优化图片与点击放大灯箱（FigureLightbox）
+### 4.1 原生优化图版与点击放大灯箱（FigureLightbox）
 
-以下图版以本地 PNG 源图导入，构建阶段由 Astro 自动转码为响应式 WebP；点击图面可打开纸墨灯箱全屏查看细节，按 `ESC` 或点击遮罩关闭：
+以下图版以本地纯白底高分 PNG 源图导入，构建阶段由 Astro 自动转码为响应式 WebP 并保持完整色彩；点击图面或图注右侧 `Full size image ↗` 可打开灯箱全屏审阅，按 `ESC` 或点击遮罩关闭：
 
 <FigureLightbox
   src={gridPlate}
-  alt="阻尼谐振时域响应、频域传递函数与相平面螺线的黑白学术图版"
+  alt="阻尼谐振时域响应、频域传递函数与相平面螺线的纯白底原色科学图版"
   figureNumber="Fig. 1"
-  caption="阻尼谐振系统三联学术图版（Astro 原生转 WebP 输出，点击图面可开启灯箱全屏审阅）。"
+  caption="阻尼谐振系统三联科学图版（纯白底原色曲线经 Astro 原生转 WebP 输出，点击图面或右侧链接可全屏审阅）。"
   priority={true}
 />
 
@@ -131,23 +132,23 @@ npx astro check && npm run build
   webmSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
   aspectRatio="16 / 9"
   figureNumber="Fig. 2"
-  caption="外部 CC0 静音循环视频示例（MP4 + WebM 双源回退），用于替代 GIF 演示微交互与算法演化。"
+  caption="外部 CC0 静音循环视频示例（MP4 + WebM 双源回退），用于替代 GIF 演示微交互与实验演化。"
   label="花朵延时开放循环演示"
 />
 
-### 4.3 纸墨定制音频播放器（AudioPlayer）
+### 4.3 期刊定制音频播放器（AudioPlayer）
 
-彻底替代浏览器原生控件，统一细线边框、等宽时间码、拖拽进度条、倍速循环（`1.0×`–`2.0×`）与静音切换，并与页面其他播放器自动互斥：
+彻底替代浏览器原生控件，统一 0px 直角细线边框、等宽时间码、拖拽进度条、倍速循环（`1.0×`–`2.0×`）与静音切换，并与页面其他播放器自动互斥：
 
 <AudioPlayer
   src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
   title="外部托管 CC0 音频样本（T-Rex Roar）"
   subtitle="CC0 · MP3 · EXTERNAL URL"
   figureNumber="Audio 1"
-  caption="极简纸墨音频播放器：生产环境建议将播客、访谈或声学样本托管至宝塔静态子域名或对象存储。"
+  caption="极简期刊音频播放器：生产环境建议将播客、访谈或声学样本托管至宝塔静态子域名或对象存储。"
 />
 
-### 4.4 纸墨定制视频播放器（VideoPlayer）
+### 4.4 期刊定制视频播放器（VideoPlayer）
 
 将控制条置于画面下方的独立细线栏中，避免悬浮控件遮挡学术演示或字幕；支持点击画面启停、键盘方向键快进/退、倍速、静音与全屏切换：
 
@@ -157,7 +158,7 @@ npx astro check && npm run build
   title="外部托管 CC0 视频样本（Flower Time-Lapse）"
   aspectRatio="16 / 9"
   figureNumber="Video 1"
-  caption="极简纸墨视频播放器：支持 MP4 / WebM 外部链接、独立细线控制栏与无障碍键盘操控。"
+  caption="极简期刊视频播放器：支持 MP4 / WebM 外部链接、独立细线控制栏与无障碍键盘操控。"
 />
 
-[^1]: 本样文同时作为 `/search/`（Pagefind 本地静态全文搜索）、`/tags/`（主题标签索引）与 `/rss.xml` 的端到端构建验证样本。
+[^1]: 本样文同时作为 `/search/`（Pagefind 本地静态全文搜索）、`/tags/`（主题标签索引）、`/rss.xml` 与文末 `Cite this article` 引用面板的端到端构建验证样本。

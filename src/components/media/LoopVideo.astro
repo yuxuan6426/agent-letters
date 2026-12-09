@@ -22,7 +22,7 @@ const {
 
 <figure class="ink-figure" data-loop-video>
   <div
-    class="relative overflow-hidden rounded-[2px] border"
+    class="relative overflow-hidden border"
     style={`aspect-ratio: ${aspectRatio}; border-color: var(--border-ink); background-color: var(--bg-surface);`}
   >
     <video
@@ -44,8 +44,8 @@ const {
       type="button"
       data-lv-toggle
       aria-label="暂停或继续循环动图"
-      class="absolute right-2.5 bottom-2.5 cursor-pointer rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity hover:opacity-85"
-      style="border-color: var(--border-ink); background-color: color-mix(in srgb, var(--bg-paper) 92%, transparent); color: var(--fg-ink);"
+      class="absolute right-2.5 bottom-2.5 cursor-pointer border px-2 py-0.5 font-sans text-[10px] font-semibold tracking-wider uppercase transition-opacity hover:opacity-85"
+      style="border-color: var(--border-strong); background-color: color-mix(in srgb, var(--bg-paper) 94%, transparent); color: var(--fg-ink);"
     >
       LOOP · 暂停
     </button>
@@ -56,7 +56,7 @@ const {
       class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center"
       style="background-color: var(--bg-surface); color: var(--fg-muted);"
     >
-      <span class="font-mono text-xs tracking-wider uppercase" style="color: var(--fg-ink);">
+      <span class="font-sans text-xs font-bold tracking-wider uppercase" style="color: var(--fg-ink);">
         MEDIA UNAVAILABLE
       </span>
       <span class="text-xs">外部循环视频加载失败，请稍后重试或检查媒体源地址。</span>
@@ -66,7 +66,14 @@ const {
   {
     (figureNumber || caption) && (
       <figcaption class="ink-figcaption">
-        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        {
+          figureNumber && (
+            <>
+              <span class="ink-fig-num">{figureNumber}</span>
+              <span class="ink-fig-sep" aria-hidden="true">|</span>
+            </>
+          )
+        }
         <span>{caption}</span>
       </figcaption>
     )

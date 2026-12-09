@@ -4,20 +4,27 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --bg-paper: #faf9f6;
-  --bg-surface: #f3f1ec;
+  --bg-paper: #ffffff;
+  --bg-surface: #f7f7f7;
   --bg-elevated: #ffffff;
-  --fg-ink: #18181b;
-  --fg-muted: #52525b;
-  --fg-subtle: #71717a;
-  --border-ink: #e4e4e7;
-  --border-strong: #18181b;
-  --accent-bg: #18181b;
-  --accent-fg: #faf9f6;
-  --code-bg: #f5f4ef;
+  --fg-ink: #000000;
+  --fg-body: #111111;
+  --fg-muted: #444444;
+  --fg-subtle: #666666;
+  --border-ink: #d5d5d5;
+  --border-strong: #000000;
+  --accent-bg: #000000;
+  --accent-fg: #ffffff;
+  --accent-journal: #b31b1b;
+  --accent-link: #006699;
+  --accent-link-hover: #004466;
+  --code-bg: #f7f7f7;
 
+  --font-display:
+    "Playfair Display", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia,
+    serif;
   --font-serif:
-    "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia,
+    "Source Serif 4", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia,
     "Times New Roman", serif;
   --font-sans:
     "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui,
@@ -27,17 +34,21 @@
 }
 
 html.dark {
-  --bg-paper: #111113;
-  --bg-surface: #18181b;
-  --bg-elevated: #1e1e22;
-  --fg-ink: #e4e4e7;
+  --bg-paper: #0e0e10;
+  --bg-surface: #161619;
+  --bg-elevated: #1c1c20;
+  --fg-ink: #f4f4f5;
+  --fg-body: #e4e4e7;
   --fg-muted: #a1a1aa;
-  --fg-subtle: #71717a;
-  --border-ink: #27272a;
-  --border-strong: #e4e4e7;
-  --accent-bg: #e4e4e7;
-  --accent-fg: #111113;
-  --code-bg: #161619;
+  --fg-subtle: #787882;
+  --border-ink: #2c2c32;
+  --border-strong: #f4f4f5;
+  --accent-bg: #f4f4f5;
+  --accent-fg: #0e0e10;
+  --accent-journal: #e06c6c;
+  --accent-link: #6bb8e5;
+  --accent-link-hover: #93d1f5;
+  --code-bg: #151518;
 }
 
 @layer base {
@@ -56,8 +67,8 @@ html.dark {
     margin: 0;
     min-height: 100dvh;
     background-color: var(--bg-paper);
-    color: var(--fg-ink);
-    transition: background-color 180ms ease, color 180ms ease;
+    color: var(--fg-body);
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   code,
@@ -77,9 +88,13 @@ html.dark {
   button:focus-visible,
   summary:focus-visible,
   input:focus-visible {
-    outline: 1.5px solid var(--border-strong);
+    outline: 2px solid var(--accent-link);
     outline-offset: 2px;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .font-serif {
@@ -94,6 +109,18 @@ html.dark {
   font-family: var(--font-mono);
 }
 
+.journal-link {
+  color: var(--accent-link);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.journal-link:hover {
+  color: var(--accent-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* 严格 720px 主轴容器 */
 .ink-container {
   width: 100%;
@@ -101,7 +128,7 @@ html.dark {
   margin-inline: auto;
 }
 
-/* 文章页响应双态网格：宽屏保持 720px 正文严格居中，右侧留白区放可折叠 TOC */
+/* 文章页响应双态网格：宽屏保持 720px 正文严格居中，右侧留白区放 SECTIONS 可折叠目录 */
 .post-shell {
   width: 100%;
 }
@@ -116,7 +143,7 @@ html.dark {
   .post-shell {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
-    column-gap: 2rem;
+    column-gap: 2.25rem;
     align-items: start;
   }
 
@@ -128,20 +155,20 @@ html.dark {
   .post-toc-rail {
     grid-column: 3;
     position: sticky;
-    top: 2.5rem;
-    max-width: 240px;
-    max-height: calc(100dvh - 5rem);
+    top: 2.25rem;
+    max-width: 244px;
+    max-height: calc(100dvh - 4.5rem);
     overflow-y: auto;
     padding-right: 0.25rem;
   }
 }
 
-/* 学术长文正文排版（720px 纸墨衬线） */
+/* 学术期刊正文排版（720px 纯白高对比印刷衬线） */
 .prose {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
-  line-height: 1.88;
-  color: var(--fg-ink);
+  line-height: 1.85;
+  color: var(--fg-body);
   text-autospace: normal;
   word-break: break-word;
 }
@@ -151,15 +178,16 @@ html.dark {
 }
 
 .prose h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   margin-top: 2.75rem;
   margin-bottom: 1rem;
   padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--border-ink);
-  font-size: 1.45rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
   letter-spacing: -0.015em;
-  line-height: 1.35;
+  line-height: 1.3;
+  color: var(--fg-ink);
   scroll-margin-top: 2rem;
   text-wrap: balance;
 }
@@ -167,11 +195,12 @@ html.dark {
 .prose h3 {
   font-family: var(--font-serif);
   margin-top: 2rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.7rem;
   font-size: 1.18rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.45;
+  line-height: 1.4;
+  color: var(--fg-ink);
   scroll-margin-top: 2rem;
 }
 
@@ -179,21 +208,22 @@ html.dark {
   font-family: var(--font-sans);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--fg-muted);
   scroll-margin-top: 2rem;
 }
 
 .prose p {
   margin-top: 0;
-  margin-bottom: 1.3rem;
+  margin-bottom: 1.25rem;
   text-wrap: pretty;
 }
 
 .prose strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--fg-ink);
 }
 
@@ -202,17 +232,17 @@ html.dark {
 }
 
 .prose a {
-  color: var(--fg-ink);
+  color: var(--accent-link);
   text-decoration: underline;
-  text-decoration-color: var(--fg-subtle);
+  text-decoration-color: color-mix(in srgb, var(--accent-link) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  transition: text-decoration-color 140ms ease, opacity 140ms ease;
+  transition: color 120ms ease, text-decoration-color 120ms ease;
 }
 
 .prose a:hover {
-  text-decoration-color: var(--border-strong);
-  opacity: 0.78;
+  color: var(--accent-link-hover);
+  text-decoration-color: var(--accent-link-hover);
 }
 
 .prose ul,
@@ -240,8 +270,8 @@ html.dark {
 
 .prose blockquote {
   margin: 1.85rem 0;
-  padding: 0.2rem 0 0.2rem 1.2rem;
-  border-left: 2px solid var(--border-strong);
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--border-strong);
   color: var(--fg-muted);
   font-style: italic;
 }
@@ -256,7 +286,7 @@ html.dark {
   margin: 2.5rem 0;
 }
 
-/* 学术三线表 */
+/* 出版级学术三线表 */
 .prose table {
   width: 100%;
   border-collapse: collapse;
@@ -264,22 +294,23 @@ html.dark {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   line-height: 1.6;
-  border-top: 1.5px solid var(--border-strong);
-  border-bottom: 1.5px solid var(--border-strong);
+  font-variant-numeric: tabular-nums;
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .prose thead th {
-  font-weight: 600;
+  font-weight: 700;
   text-align: left;
-  padding: 0.65rem 0.75rem;
+  padding: 0.68rem 0.75rem;
   border-bottom: 1px solid var(--border-strong);
   color: var(--fg-ink);
 }
 
 .prose tbody td {
-  padding: 0.6rem 0.75rem;
+  padding: 0.62rem 0.75rem;
   border-bottom: 1px solid var(--border-ink);
-  color: var(--fg-muted);
+  color: var(--fg-body);
   vertical-align: top;
 }
 
@@ -287,11 +318,11 @@ html.dark {
   border-bottom: 0;
 }
 
-/* 脚注区 */
+/* 脚注与参考文献区 */
 .prose .footnotes {
   margin-top: 3rem;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--border-ink);
+  border-top: 2px solid var(--border-strong);
   font-size: 0.875rem;
   line-height: 1.7;
   color: var(--fg-muted);
@@ -304,34 +335,41 @@ html.dark {
   border-bottom: 0;
   font-family: var(--font-sans);
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--fg-subtle);
+  color: var(--fg-ink);
 }
 
 .prose sup a[data-footnote-ref] {
   font-family: var(--font-mono);
   font-size: 0.75em;
+  font-weight: 500;
+  color: var(--accent-link);
   text-decoration: none;
   padding: 0 0.12rem;
+}
+
+.prose sup a[data-footnote-ref]:hover {
+  text-decoration: underline;
 }
 
 /* 行内代码 */
 .prose :not(pre) > code {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-ink);
-  border-radius: 2px;
-  padding: 0.1rem 0.36rem;
+  border-radius: 0;
+  padding: 0.08rem 0.34rem;
   font-size: 0.84em;
   color: var(--fg-ink);
 }
 
-/* Shiki 双主题代码块与复制条 */
+/* Shiki 语法高亮代码块（纯冷灰底面 + 0px 锐利直角） */
 .code-block-shell {
   position: relative;
   margin: 1.85rem 0;
   border: 1px solid var(--border-ink);
-  border-radius: 2px;
+  border-radius: 0;
   background-color: var(--code-bg);
   overflow: hidden;
 }
@@ -340,12 +378,13 @@ html.dark {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.42rem 0.9rem;
+  padding: 0.44rem 0.9rem;
   border-bottom: 1px solid var(--border-ink);
-  background-color: var(--bg-surface);
-  font-family: var(--font-mono);
+  background-color: var(--bg-paper);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-subtle);
 }
@@ -354,19 +393,21 @@ html.dark {
   appearance: none;
   background: transparent;
   border: 1px solid var(--border-ink);
-  border-radius: 2px;
-  padding: 0.14rem 0.5rem;
+  border-radius: 0;
+  padding: 0.16rem 0.55rem;
   font-family: var(--font-sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.02em;
-  color: var(--fg-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-ink);
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+  transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
 }
 
 .code-copy-btn:hover {
   border-color: var(--border-strong);
-  color: var(--fg-ink);
+  background-color: var(--bg-surface);
 }
 
 .code-copy-btn[data-copied="true"] {
@@ -378,7 +419,7 @@ html.dark {
 .prose .astro-code {
   margin: 1.85rem 0;
   border: 1px solid var(--border-ink);
-  border-radius: 2px;
+  border-radius: 0;
   padding: 1rem 1.2rem;
   font-size: 0.85rem;
   line-height: 1.68;
@@ -403,7 +444,7 @@ html.dark .astro-code span {
 
 /* KaTeX 公式样式 */
 .prose .katex-display {
-  margin: 1.85rem 0;
+  margin: 1.9rem 0;
   padding: 0.65rem 0.25rem;
   overflow-x: auto;
   overflow-y: hidden;
@@ -416,13 +457,13 @@ html.dark .astro-code span {
   font-size: 1.03em;
 }
 
-/* 学术图注统一风格 */
+/* Nature / Science 学术图注（粗黑导语 Fig. 1 | + 衬线说明） */
 .ink-figure {
-  margin: 2rem 0;
+  margin: 2.15rem 0;
 }
 
 .ink-figcaption {
-  margin-top: 0.7rem;
+  margin-top: 0.75rem;
   font-family: var(--font-serif);
   font-size: 0.875rem;
   line-height: 1.65;
@@ -430,15 +471,21 @@ html.dark .astro-code span {
 }
 
 .ink-fig-num {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--fg-ink);
-  margin-right: 0.55rem;
+  margin-right: 0.4rem;
 }
 
-/* 纸墨自定义进度条（AudioPlayer / VideoPlayer 共用） */
+.ink-fig-sep {
+  color: var(--border-ink);
+  margin-right: 0.45rem;
+  font-weight: 400;
+}
+
+/* 锐利直角进度条（AudioPlayer / VideoPlayer 共用） */
 .ink-range {
   -webkit-appearance: none;
   appearance: none;
@@ -466,7 +513,7 @@ html.dark .astro-code span {
   width: 10px;
   height: 10px;
   margin-top: -4px;
-  border-radius: 1px;
+  border-radius: 0;
   background-color: var(--fg-ink);
   border: 1px solid var(--bg-paper);
   transition: transform 120ms ease;
@@ -489,12 +536,12 @@ html.dark .astro-code span {
 .ink-range::-moz-range-thumb {
   width: 10px;
   height: 10px;
-  border-radius: 1px;
+  border-radius: 0;
   background-color: var(--fg-ink);
   border: 1px solid var(--bg-paper);
 }
 
-/* 纸墨灯箱（原生 dialog） */
+/* 高对比灯箱（原生 dialog，0px 直角） */
 dialog.ink-lightbox {
   padding: 0;
   border: 0;
@@ -507,8 +554,8 @@ dialog.ink-lightbox {
 }
 
 dialog.ink-lightbox::backdrop {
-  background-color: color-mix(in srgb, var(--bg-paper) 88%, transparent);
-  backdrop-filter: blur(5px);
+  background-color: color-mix(in srgb, var(--bg-paper) 92%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 dialog.ink-lightbox[open] {
@@ -518,24 +565,25 @@ dialog.ink-lightbox[open] {
   justify-content: center;
 }
 
-/* 目录滚动高亮 */
+/* Nature 风格右侧 SECTIONS 滚动高亮（蓝色激活竖线 + 纯黑文字） */
 .toc-link {
   display: block;
-  padding: 0.22rem 0 0.22rem 0.7rem;
-  border-left: 1.5px solid transparent;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
   color: var(--fg-muted);
   text-decoration: none;
-  transition: color 140ms ease, border-color 140ms ease;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .toc-link:hover {
-  color: var(--fg-ink);
+  color: var(--accent-link);
 }
 
 .toc-link[data-active="true"] {
   color: var(--fg-ink);
-  border-left-color: var(--border-strong);
-  font-weight: 500;
+  border-left-color: var(--accent-link);
+  font-weight: 600;
 }
 
 /* 移动端 details 摘要箭头精简 */
@@ -551,12 +599,13 @@ details.toc-mobile[open] .toc-mobile-chevron {
   transform: rotate(90deg);
 }
 
-/* Pagefind 搜索高亮与条目样式 */
+/* Pagefind 搜索高亮 */
 .search-result-excerpt mark {
   background-color: transparent;
   color: var(--fg-ink);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--border-strong);
+  text-decoration-color: var(--accent-link);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 2px;
 }

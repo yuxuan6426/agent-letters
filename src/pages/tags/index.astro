@@ -8,14 +8,17 @@ const tags = getTagCounts(posts);
 
 <BaseLayout title="标签索引" description="按主题标签浏览全部归档文章。">
   <section>
-    <header class="mb-9 border-b pb-6" style="border-color: var(--border-ink);">
+    <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
-        class="m-0 font-mono text-[11px] tracking-[0.16em] uppercase"
-        style="color: var(--fg-subtle);"
+        class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
+        style="color: var(--accent-journal);"
       >
         Subjects · 主题索引
       </p>
-      <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+      <h1
+        class="mt-2 font-display text-3xl font-bold tracking-[-0.02em]"
+        style="color: var(--fg-ink);"
+      >
         标签索引
       </h1>
       <p class="mt-2 mb-0 font-serif text-sm" style="color: var(--fg-muted);">
@@ -29,15 +32,15 @@ const tags = getTagCounts(posts);
           当前尚无标签。
         </p>
       ) : (
-        <ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+        <ul class="m-0 flex list-none flex-wrap gap-2.5 p-0">
           {tags.map(({ tag, count }) => (
             <li>
               <a
                 href={`/tags/${encodeURIComponent(tag)}/`}
-                class="inline-flex items-baseline gap-2 rounded-[2px] border px-3 py-1.5 font-mono text-xs no-underline transition-colors hover:opacity-80"
-                style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-ink);"
+                class="journal-link inline-flex items-baseline gap-2 border px-3 py-1.5 font-mono text-xs no-underline transition-colors"
+                style="border-color: var(--border-ink); background-color: var(--bg-surface);"
               >
-                <span>#{tag}</span>
+                <span class="font-medium">#{tag}</span>
                 <span class="text-[11px]" style="color: var(--fg-subtle);">
                   {count}
                 </span>

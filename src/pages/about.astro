@@ -5,14 +5,17 @@ import { SITE } from '../config/site';
 
 <BaseLayout title="关于与刊记" description={`关于 ${SITE.title} 的排版架构、静态发布方式与订阅说明。`}>
   <article>
-    <header class="mb-9 border-b pb-6" style="border-color: var(--border-ink);">
+    <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
-        class="m-0 font-mono text-[11px] tracking-[0.16em] uppercase"
-        style="color: var(--fg-subtle);"
+        class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
+        style="color: var(--accent-journal);"
       >
         Colophon · 刊记
       </p>
-      <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+      <h1
+        class="mt-2 font-display text-3xl font-bold tracking-[-0.02em]"
+        style="color: var(--fg-ink);"
+      >
         关于 {SITE.title}
       </h1>
       <p class="mt-3 mb-0 font-serif text-base leading-relaxed" style="color: var(--fg-muted);">
@@ -23,8 +26,10 @@ import { SITE } from '../config/site';
     <div class="prose">
       <h2>设计与排版原则</h2>
       <p>
-        本站采用黑白学术期刊与纸墨印刷的视觉语言：以 <code>720px</code> 单栏长文为主阅读轴线，借助
-        1px 细线分割、充足留白与明暗双色纸墨体系，确保长篇技术论述、数学推导与多媒体材料的舒适阅读体验。
+        本站采用 <em>Science</em> / <em>Nature</em> 风格的纯白高对比学术期刊视觉体系：以纯白
+        <code>#FFFFFF</code> 纸面与高对比黑字 <code>#000000</code> 为基调，辅以克制的期刊深红眉线
+        （<code>#B31B1B</code>）与学术深蓝超链接（<code>#006699</code>），在 <code>720px</code>
+        居中主栏内呈现长文论述、数学公式、原色科学图版与多媒体材料。
       </p>
 
       <h2>技术栈与静态自治</h2>
@@ -35,13 +40,14 @@ import { SITE } from '../config/site';
         </li>
         <li>
           <strong>学术与代码渲染</strong>：通过 <code>remark-math</code> 与
-          <code>rehype-katex</code> 输出行内与块级数学公式；代码块采用 Shiki
-          <code>github-light</code> / <code>github-dark</code> 双主题高亮。
+          <code>rehype-katex</code> 输出行内与块级数学公式；代码块保持 Shiki
+          <code>github-light</code> / <code>github-dark</code> 清晰语法高亮，图像保留完整原图色彩。
         </li>
         <li>
-          <strong>本地检索与订阅</strong>：构建阶段生成 Pagefind 分片索引（<a href="/search/"
+          <strong>本地检索与引用</strong>：构建阶段生成 Pagefind 分片索引（<a href="/search/"
             >全文搜索</a
-          >）、<a href="/rss.xml">RSS 订阅源</a> 与 Sitemap。
+          >）、<a href="/rss.xml">RSS 订阅源</a> 与 Sitemap，每篇文章底部自动提供 Plain Text 与
+          BibTeX 学术引用格式。
         </li>
         <li>
           <strong>零人工运维发布</strong>：GitHub Actions 自动执行类型校验、静态构建与增量
@@ -49,10 +55,10 @@ import { SITE } from '../config/site';
         </li>
       </ul>
 
-      <h2>订阅与联系</h2>
+      <h2>订阅与维护</h2>
       <p>
-        可通过 <a href="/rss.xml">RSS Feed</a> 订阅本站更新；所有站点元信息与域名集中配置在
-        <code>src/config/site.ts</code> 中，便于随时维护与迁移。
+        可通过 <a href="/rss.xml">RSS Feed</a> 订阅本站更新；所有站点元信息、字体 CDN 与正式域名集中维护于
+        <code>src/config/site.ts</code>。
       </p>
     </div>
   </article>

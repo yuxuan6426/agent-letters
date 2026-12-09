@@ -8,6 +8,8 @@ const posts = defineCollection({
     z.object({
       title: z.string().min(1),
       description: z.string().min(1),
+      category: z.string().min(1).default('ARTICLE'),
+      author: z.string().min(1).optional(),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
       tags: z.array(z.string().min(1)).default([]),

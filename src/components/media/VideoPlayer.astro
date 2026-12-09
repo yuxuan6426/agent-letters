@@ -27,19 +27,22 @@ const {
     data-vp-shell
     tabindex="0"
     aria-label={title ? `视频播放器：${title}` : '视频播放器'}
-    class="overflow-hidden rounded-[2px] border"
+    class="overflow-hidden border"
     style="border-color: var(--border-ink); background-color: var(--bg-surface);"
   >
     {
       title && (
         <div
           class="flex items-center justify-between gap-3 border-b px-4 py-2 text-[11px]"
-          style="border-color: var(--border-ink); color: var(--fg-subtle);"
+          style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-subtle);"
         >
-          <span class="font-mono tracking-[0.1em] uppercase" style="color: var(--fg-ink);">
+          <span
+            class="font-sans font-bold tracking-[0.12em] uppercase"
+            style="color: var(--accent-journal);"
+          >
             VIDEO
           </span>
-          <span class="truncate font-serif text-xs" style="color: var(--fg-muted);">
+          <span class="truncate font-serif text-xs" style="color: var(--fg-body);">
             {title}
           </span>
         </div>
@@ -47,7 +50,7 @@ const {
     }
 
     <div
-      class="relative cursor-pointer bg-black/95"
+      class="relative cursor-pointer bg-black"
       style={`aspect-ratio: ${aspectRatio};`}
       data-vp-stage
     >
@@ -67,8 +70,8 @@ const {
         class="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-150"
       >
         <span
-          class="flex h-12 w-12 items-center justify-center rounded-[2px] border"
-          style="border-color: var(--border-strong); background-color: color-mix(in srgb, var(--bg-paper) 92%, transparent); color: var(--fg-ink);"
+          class="flex h-12 w-12 items-center justify-center border-2"
+          style="border-color: var(--border-strong); background-color: color-mix(in srgb, var(--bg-paper) 94%, transparent); color: var(--fg-ink);"
         >
           <svg width="16" height="16" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
             <path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z"></path>
@@ -82,7 +85,7 @@ const {
         class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center"
         style="background-color: var(--bg-surface); color: var(--fg-muted);"
       >
-        <span class="font-mono text-xs tracking-wider uppercase" style="color: var(--fg-ink);">
+        <span class="font-sans text-xs font-bold tracking-wider uppercase" style="color: var(--fg-ink);">
           VIDEO UNAVAILABLE
         </span>
         <span class="text-xs">外部视频源暂时无法加载，请检查网络或媒体托管链接。</span>
@@ -97,7 +100,7 @@ const {
         type="button"
         data-vp-play
         aria-label="播放或暂停视频"
-        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border transition-colors"
+        class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center border transition-colors"
         style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
       >
         <svg
@@ -150,7 +153,7 @@ const {
           type="button"
           data-vp-rate
           aria-label="切换视频倍速"
-          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-opacity hover:opacity-80"
+          class="cursor-pointer border px-1.5 py-0.5 text-[10px] font-medium transition-opacity hover:opacity-80"
           style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
         >
           1.0×
@@ -159,7 +162,7 @@ const {
           type="button"
           data-vp-mute
           aria-label="静音或恢复声音"
-          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-opacity hover:opacity-80"
+          class="cursor-pointer border px-1.5 py-0.5 text-[10px] font-medium transition-opacity hover:opacity-80"
           style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
         >
           声音
@@ -168,7 +171,7 @@ const {
           type="button"
           data-vp-fullscreen
           aria-label="全屏切换"
-          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-opacity hover:opacity-80"
+          class="cursor-pointer border px-1.5 py-0.5 text-[10px] font-medium transition-opacity hover:opacity-80"
           style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
         >
           全屏
@@ -180,7 +183,14 @@ const {
   {
     (figureNumber || caption) && (
       <figcaption class="ink-figcaption">
-        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        {
+          figureNumber && (
+            <>
+              <span class="ink-fig-num">{figureNumber}</span>
+              <span class="ink-fig-sep" aria-hidden="true">|</span>
+            </>
+          )
+        }
         <span>{caption}</span>
       </figcaption>
     )

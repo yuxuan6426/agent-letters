@@ -1,0 +1,168 @@
+---
+import { SITE } from '../config/site';
+import { formatDate } from '../utils/posts';
+
+interface Props {
+  title: string;
+  author: string;
+  pubDate: Date;
+  slug: string;
+}
+
+const { title, author, pubDate, slug } = Astro.props;
+
+const year = pubDate.getFullYear();
+const month = String(pubDate.getMonth() + 1).padStart(2, '0');
+const publishedStr = formatDate(pubDate);
+const articleUrl = new URL(`/posts/${slug}/`, Astro.site ?? SITE.url).toString();
+
+const safeKey = slug
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '_')
+  .replace(/^_+|_+$/g, '')
+  .slice(0, 32);
+const citeKey = `${safeKey || 'article'}_${year}`;
+
+const plainCitation = `${author} (${year}). ${title}. ${SITE.title} (${SITE.enTitle}). Published ${publishedStr}. ${articleUrl}`;
+
+const bibtexCitation = `@article{${citeKey},
+  author  = {${author}},
+  title   = {${title}},
+  journal = {${SITE.title} (${SITE.enTitle})},
+  year    = {${year}},
+  month   = {${month}},
+  url     = {${articleUrl}}
+}`;
+---
+
+<section
+  aria-label="引用本文"
+  class="mt-12 border-t-2 pt-6"
+  style="border-color: var(--border-strong);"
+  data-cite-box
+  data-pagefind-ignore
+>
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <h2
+      class="m-0 font-sans text-xs font-bold tracking-[0.14em] uppercase"
+      style="color: var(--fg-ink);"
+    >
+      Cite this article · 引用本文
+    </h2>
+
+    <div class="flex items-center gap-2">
+      <div class="inline-flex border" style="border-color: var(--border-ink);" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-cite-tab="plain"
+          class="cursor-pointer px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wider uppercase transition-colors"
+          style="background-color: var(--accent-bg); color: var(--accent-fg);"
+        >
+          Plain Text
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-cite-tab="bibtex"
+          class="cursor-pointer border-l px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wider uppercase transition-colors"
+          style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-muted);"
+        >
+          BibTeX
+        </button>
+      </div>
+
+      <button
+        type="button"
+        data-cite-copy
+        class="cursor-pointer border px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wider uppercase transition-colors hover:opacity-80"
+        style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
+      >
+        复制引用
+      </button>
+    </div>
+  </div>
+
+  <div
+    data-cite-panel="plain"
+    class="border p-4 font-serif text-sm leading-relaxed"
+    style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-body);"
+  >
+    <p class="m-0 break-all" data-cite-text="plain">{plainCitation}</p>
+  </div>
+
+  <div
+    data-cite-panel="bibtex"
+    hidden
+    class="border p-4"
+    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+  >
+    <pre
+      class="m-0 overflow-x-auto font-mono text-xs leading-relaxed"
+      style="color: var(--fg-body);"
+      data-cite-text="bibtex"
+    >{bibtexCitation}</pre>
+  </div>
+</section>
+
+<script>
+  function initCiteBoxes() {
+    const boxes = document.querySelectorAll<HTMLElement>('[data-cite-box]');
+    for (const box of boxes) {
+      if (box.dataset.citeBound === 'true') continue;
+      box.dataset.citeBound = 'true';
+
+      const tabs = Array.from(box.querySelectorAll<HTMLButtonElement>('[data-cite-tab]'));
+      const panels = Array.from(box.querySelectorAll<HTMLElement>('[data-cite-panel]'));
+      const copyBtn = box.querySelector<HTMLButtonElement>('[data-cite-copy]');
+      let activeMode = 'plain';
+
+      const selectMode = (mode: string) => {
+        activeMode = mode;
+        for (const tab of tabs) {
+          const isSelected = tab.dataset.citeTab === mode;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.style.backgroundColor = isSelected ? 'var(--accent-bg)' : 'var(--bg-paper)';
+          tab.style.color = isSelected ? 'var(--accent-fg)' : 'var(--fg-muted)';
+        }
+        for (const panel of panels) {
+          panel.hidden = panel.dataset.citePanel !== mode;
+        }
+      };
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => {
+          if (tab.dataset.citeTab) {
+            selectMode(tab.dataset.citeTab);
+          }
+        });
+      }
+
+      copyBtn?.addEventListener('click', async () => {
+        const textEl = box.querySelector<HTMLElement>(`[data-cite-text="${activeMode}"]`);
+        const content = textEl?.textContent?.trim() ?? '';
+        if (!content) return;
+        try {
+          await navigator.clipboard.writeText(content);
+          copyBtn.textContent = '已复制';
+          copyBtn.style.backgroundColor = 'var(--accent-bg)';
+          copyBtn.style.color = 'var(--accent-fg)';
+          window.setTimeout(() => {
+            copyBtn.textContent = '复制引用';
+            copyBtn.style.backgroundColor = 'var(--bg-paper)';
+            copyBtn.style.color = 'var(--fg-ink)';
+          }, 1800);
+        } catch {
+          copyBtn.textContent = '复制失败';
+          window.setTimeout(() => {
+            copyBtn.textContent = '复制引用';
+          }, 1800);
+        }
+      });
+    }
+  }
+
+  initCiteBoxes();
+</script>

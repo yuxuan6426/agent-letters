@@ -33,8 +33,8 @@ const fullSrc = isLocalImage
     data-fig-num={figureNumber ?? ''}
     data-caption={caption ?? ''}
     aria-label={`放大查看图片：${alt}`}
-    class="group relative block w-full cursor-zoom-in overflow-hidden rounded-[2px] border p-0 text-left transition-colors"
-    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+    class="group relative block w-full cursor-zoom-in overflow-hidden border p-0 text-left transition-colors"
+    style="border-color: var(--border-ink); background-color: var(--bg-paper);"
   >
     {
       isLocalImage ? (
@@ -46,7 +46,7 @@ const fullSrc = isLocalImage
           format="webp"
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          class="block h-auto w-full transition-opacity duration-200 group-hover:opacity-95"
+          class="block h-auto w-full"
         />
       ) : (
         <img
@@ -54,23 +54,43 @@ const fullSrc = isLocalImage
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          class="block h-auto w-full transition-opacity duration-200 group-hover:opacity-95"
+          class="block h-auto w-full"
         />
       )
     }
     <span
-      class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-      style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+      class="pointer-events-none absolute right-2.5 bottom-2.5 border px-2 py-0.5 font-sans text-[10px] font-semibold tracking-wider uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+      style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--accent-link);"
     >
-      Zoom ↗
+      Full size image ↗
     </span>
   </button>
 
   {
     (figureNumber || caption) && (
-      <figcaption class="ink-figcaption">
-        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
-        <span>{caption}</span>
+      <figcaption class="ink-figcaption flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span class="min-w-0 flex-1">
+          {
+            figureNumber && (
+              <>
+                <span class="ink-fig-num">{figureNumber}</span>
+                <span class="ink-fig-sep" aria-hidden="true">|</span>
+              </>
+            )
+          }
+          <span>{caption}</span>
+        </span>
+        <button
+          type="button"
+          data-figure-trigger
+          data-full-src={fullSrc}
+          data-alt={alt}
+          data-fig-num={figureNumber ?? ''}
+          data-caption={caption ?? ''}
+          class="journal-link shrink-0 cursor-pointer border-0 bg-transparent p-0 font-sans text-xs font-medium"
+        >
+          Full size image ↗
+        </button>
       </figcaption>
     )
   }
@@ -90,17 +110,17 @@ const fullSrc = isLocalImage
     dialog.setAttribute('aria-label', '图片灯箱预览');
 
     dialog.innerHTML = `
-      <div class="w-full overflow-hidden rounded-[2px] border shadow-sm" style="border-color: var(--border-strong); background-color: var(--bg-paper);">
+      <div class="w-full overflow-hidden border-2 shadow-sm" style="border-color: var(--border-strong); background-color: var(--bg-paper);">
         <div class="flex items-center justify-between gap-4 border-b px-4 py-2.5" style="border-color: var(--border-ink); background-color: var(--bg-surface);">
-          <span data-lb-fignum class="font-mono text-xs font-medium tracking-wider uppercase" style="color: var(--fg-ink);"></span>
+          <span data-lb-fignum class="font-sans text-xs font-bold tracking-[0.12em] uppercase" style="color: var(--fg-ink);"></span>
           <button
             type="button"
             data-lb-close
             aria-label="关闭灯箱"
-            class="cursor-pointer rounded-[2px] border px-2.5 py-0.5 font-mono text-[11px] tracking-wider uppercase transition-opacity hover:opacity-75"
-            style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+            class="cursor-pointer border px-2.5 py-0.5 font-sans text-[11px] font-semibold tracking-wider uppercase transition-opacity hover:opacity-75"
+            style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
           >
-            关闭 · ESC
+            Close · ESC
           </button>
         </div>
         <div class="flex items-center justify-center p-3 sm:p-5" style="background-color: var(--bg-paper);">
@@ -113,7 +133,7 @@ const fullSrc = isLocalImage
         <div
           data-lb-caption-bar
           class="border-t px-4 py-3 font-serif text-sm leading-relaxed"
-          style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-muted);"
+          style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-body);"
         ></div>
       </div>
     `;
@@ -155,7 +175,7 @@ const fullSrc = isLocalImage
           imgEl.alt = alt;
         }
         if (figNumEl) {
-          figNumEl.textContent = figNum || 'PLATE';
+          figNumEl.textContent = figNum || 'FIGURE';
         }
         if (captionBar) {
           captionBar.textContent = caption || alt;

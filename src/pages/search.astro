@@ -4,21 +4,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="全文搜索" description="基于 Pagefind 的本地静态全文检索。">
   <section>
-    <header class="mb-8 border-b pb-6" style="border-color: var(--border-ink);">
+    <header class="mb-8 border-b-2 pb-6" style="border-color: var(--border-strong);">
       <p
-        class="m-0 font-mono text-[11px] tracking-[0.16em] uppercase"
-        style="color: var(--fg-subtle);"
+        class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
+        style="color: var(--accent-journal);"
       >
         Search · 静态检索
       </p>
-      <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+      <h1
+        class="mt-2 font-display text-3xl font-bold tracking-[-0.02em]"
+        style="color: var(--fg-ink);"
+      >
         全文搜索
       </h1>
       <p class="mt-2 mb-0 font-serif text-sm" style="color: var(--fg-muted);">
         由 Pagefind 在构建阶段生成分片索引，全程浏览器本地匹配，不依赖任何后端检索服务。按
         <kbd
-          class="mx-1 rounded-[2px] border px-1.5 py-0.5 font-mono text-[11px]"
-          style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+          class="mx-1 border px-1.5 py-0.5 font-mono text-[11px]"
+          style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-ink);"
         >
           /
         </kbd>
@@ -29,17 +32,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="mb-6">
       <label for="ink-search-input" class="sr-only">输入搜索关键词</label>
       <div
-        class="flex items-center gap-2 rounded-[2px] border px-3.5 py-2.5"
-        style="border-color: var(--border-strong); background-color: var(--bg-surface);"
+        class="flex items-center gap-2.5 border-2 px-3.5 py-2.5"
+        style="border-color: var(--border-strong); background-color: var(--bg-paper);"
       >
-        <span class="font-mono text-xs" style="color: var(--fg-subtle);" aria-hidden="true">
-          ⌕
+        <span
+          class="font-sans text-xs font-bold tracking-wider uppercase"
+          style="color: var(--fg-subtle);"
+          aria-hidden="true"
+        >
+          QUERY
         </span>
         <input
           id="ink-search-input"
           type="search"
           autocomplete="off"
-          placeholder="检索标题、正文、公式关键词或代码术语…"
+          placeholder="检索论文标题、正文、数学术语或代码关键词…"
           class="w-full border-0 bg-transparent font-serif text-base outline-none"
           style="color: var(--fg-ink);"
         />
@@ -128,11 +135,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           meta.textContent = item.meta?.date || item.url;
 
           const h2 = document.createElement('h2');
-          h2.className = 'm-0 font-serif text-lg font-semibold leading-snug';
+          h2.className = 'm-0 font-display text-lg font-bold leading-snug';
           const a = document.createElement('a');
           a.href = item.url;
-          a.className = 'no-underline underline-offset-4 hover:underline';
-          a.style.color = 'var(--fg-ink)';
+          a.className = 'journal-link';
           a.textContent = item.meta?.title || item.url;
           h2.appendChild(a);
 

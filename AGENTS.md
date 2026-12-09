@@ -34,12 +34,13 @@ d:\blog/
 │   ├── content.config.ts            # Content Layer API + Zod Frontmatter 强类型 Schema
 │   ├── content/posts/               # Markdown / MDX 文章（支持按年份或专题建子目录）
 │   ├── assets/images/               # 本地文章插图源图（构建期由 Astro 原生转 WebP）
-│   ├── styles/global.css            # 宣纸白/深炭黑纸墨令牌、720px 正文排版、三线表与媒体控件样式
+│   ├── styles/global.css            # 纯白(#FFFFFF)/深黑(#0E0E10)期刊令牌、红眉蓝链点缀、720px 正文与三线表
 │   ├── layouts/
-│   │   ├── BaseLayout.astro         # HTML 骨架、字体 CDN、RSS 自动发现、明暗主题无闪烁切换
-│   │   └── PostLayout.astro         # 720px 居中主栏、宽屏右侧可折叠 TOC、代码块复制、上下篇导航
+│   │   ├── BaseLayout.astro         # 3px 深红顶眉线、双线刊头、字体 CDN、RSS 自动发现、纯白优先明暗切换
+│   │   └── PostLayout.astro         # 720px 居中主栏、论文 Abstract 前置区、右侧 SECTIONS 目录、代码复制与引用框
 │   ├── components/
-│   │   ├── Toc.astro                # 宽屏侧边粘性可折叠 + 窄屏顶部 <details> 双态目录
+│   │   ├── Toc.astro                # 宽屏侧边 SECTIONS 粘性可折叠 + 窄屏顶部 <details> 双态目录
+│   │   ├── CiteBox.astro            # 文末 Cite this article 面板（Plain Text / BibTeX 一键复制）
 │   │   └── media/
 │   │       ├── FigureLightbox.astro # 原生图片优化 + 学术图注 + <dialog> 灯箱
 │   │       ├── LoopVideo.astro      # <video autoplay loop muted playsinline> 轻量动图替代
@@ -73,7 +74,9 @@ d:\blog/
 ```yaml
 ---
 title: 文章标题（必填，非空字符串）
-description: 一至两句话摘要，用于归档列表、RSS 与 meta description（必填）
+description: 一至两句话摘要，用于文章 Abstract、归档列表、RSS 与 meta description（必填）
+category: ARTICLE              # 可选，默认 ARTICLE（如 ARTICLE / REVIEW / PERSPECTIVE / NOTE）
+author: 缪雨轩                 # 可选，默认回退 src/config/site.ts 的 SITE.author
 pubDate: 2026-12-09
 updatedDate: 2026-12-10        # 可选
 tags:                          # 可选，默认 []

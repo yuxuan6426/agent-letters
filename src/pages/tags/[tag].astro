@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
 import {
   estimateReadingTime,
   formatDate,
@@ -25,13 +26,14 @@ const { tag, posts } = Astro.props;
 
 <BaseLayout title={`#${tag}`} description={`包含标签 #${tag} 的全部归档文章。`}>
   <section>
-    <header class="mb-9 border-b pb-6" style="border-color: var(--border-ink);">
-      <div class="mb-2 font-mono text-xs" style="color: var(--fg-subtle);">
-        <a href="/tags/" class="underline-offset-4 hover:underline" style="color: var(--fg-muted);">
-          ← 全部标签
-        </a>
+    <header class="mb-9 border-b-2 pb-6" style="border-color: var(--border-strong);">
+      <div class="mb-2 font-sans text-xs font-medium">
+        <a href="/tags/" class="journal-link">← All Subjects · 全部标签</a>
       </div>
-      <h1 class="m-0 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+      <h1
+        class="m-0 font-display text-3xl font-bold tracking-[-0.02em]"
+        style="color: var(--fg-ink);"
+      >
         #{tag}
       </h1>
       <p class="mt-2 mb-0 font-mono text-xs" style="color: var(--fg-subtle);">
@@ -43,19 +45,27 @@ const { tag, posts } = Astro.props;
       {
         posts.map((post) => {
           const stats = estimateReadingTime(post.body);
+          const author = post.data.author ?? SITE.author;
           return (
             <li class="py-6" style="border-color: var(--border-ink);">
               <div
-                class="mb-1.5 flex items-center gap-3 font-mono text-xs"
+                class="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs"
                 style="color: var(--fg-subtle);"
               >
-                <time datetime={post.data.pubDate.toISOString()}>
+                <span
+                  class="font-bold tracking-[0.12em] uppercase"
+                  style="color: var(--accent-journal);"
+                >
+                  {post.data.category}
+                </span>
+                <span aria-hidden="true">|</span>
+                <time datetime={post.data.pubDate.toISOString()} class="font-mono">
                   {formatDate(post.data.pubDate)}
                 </time>
-                <span>·</span>
-                <span>约 {stats.minutes} 分钟</span>
+                <span aria-hidden="true">|</span>
+                <span class="font-mono">约 {stats.minutes} 分钟</span>
               </div>
-              <h2 class="m-0 font-serif text-xl leading-snug font-semibold">
+              <h2 class="m-0 font-display text-xl leading-snug font-bold">
                 <a
                   href={`/posts/${post.id}/`}
                   class="no-underline underline-offset-4 hover:underline"
@@ -70,6 +80,9 @@ const { tag, posts } = Astro.props;
               >
                 {post.data.description}
               </p>
+              <div class="mt-2.5 font-sans text-xs font-semibold" style="color: var(--fg-ink);">
+                {author}
+              </div>
             </li>
           );
         })

@@ -20,8 +20,11 @@ const readingStats = estimateReadingTime(post.body);
 ---
 
 <PostLayout
+  slug={post.id}
   title={post.data.title}
   description={post.data.description}
+  category={post.data.category}
+  author={post.data.author}
   pubDate={post.data.pubDate}
   updatedDate={post.data.updatedDate}
   tags={post.data.tags}

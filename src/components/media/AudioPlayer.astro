@@ -20,24 +20,24 @@ const {
 
 <figure class="ink-figure" data-audio-player>
   <div
-    class="rounded-[2px] border"
+    class="border"
     style="border-color: var(--border-ink); background-color: var(--bg-surface);"
   >
     <div
       class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-[11px]"
-      style="border-color: var(--border-ink); color: var(--fg-subtle);"
+      style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-subtle);"
     >
-      <div class="flex items-center gap-2 font-mono tracking-[0.1em] uppercase">
-        <span style="color: var(--fg-ink);">AUDIO</span>
-        <span>·</span>
-        <span>{subtitle}</span>
+      <div class="flex items-center gap-2 font-sans font-semibold tracking-[0.1em] uppercase">
+        <span style="color: var(--accent-journal);">AUDIO</span>
+        <span>|</span>
+        <span class="font-mono font-normal">{subtitle}</span>
       </div>
       <div class="flex items-center gap-2 font-mono">
         <button
           type="button"
           data-ap-rate
           aria-label="切换音频播放倍速"
-          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-colors hover:opacity-80"
+          class="cursor-pointer border px-1.5 py-0.5 text-[10px] font-medium transition-colors hover:opacity-80"
           style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
         >
           1.0×
@@ -46,7 +46,7 @@ const {
           type="button"
           data-ap-mute
           aria-label="静音或取消静音"
-          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-colors hover:opacity-80"
+          class="cursor-pointer border px-1.5 py-0.5 text-[10px] font-medium transition-colors hover:opacity-80"
           style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
         >
           声音
@@ -59,7 +59,7 @@ const {
         type="button"
         data-ap-play
         aria-label={`播放音频：${title}`}
-        class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border transition-colors"
+        class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center border transition-colors"
         style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
       >
         <svg
@@ -89,7 +89,7 @@ const {
       <div class="min-w-0 flex-1">
         <div class="mb-1 flex items-baseline justify-between gap-3">
           <span
-            class="truncate font-serif text-sm font-medium"
+            class="truncate font-serif text-sm font-semibold"
             style="color: var(--fg-ink);"
           >
             {title}
@@ -131,7 +131,14 @@ const {
   {
     (figureNumber || caption) && (
       <figcaption class="ink-figcaption">
-        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        {
+          figureNumber && (
+            <>
+              <span class="ink-fig-num">{figureNumber}</span>
+              <span class="ink-fig-sep" aria-hidden="true">|</span>
+            </>
+          )
+        }
         <span>{caption}</span>
       </figcaption>
     )

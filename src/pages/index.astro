@@ -14,20 +14,20 @@ const grouped = groupPostsByYear(posts);
 
 <BaseLayout>
   <section>
-    <header class="mb-10 border-b pb-7" style="border-color: var(--border-ink);">
+    <header class="mb-10 border-b pb-6" style="border-color: var(--border-ink);">
       <p
-        class="m-0 font-mono text-[11px] tracking-[0.16em] uppercase"
-        style="color: var(--fg-subtle);"
+        class="m-0 font-sans text-[11px] font-bold tracking-[0.16em] uppercase"
+        style="color: var(--accent-journal);"
       >
-        Index · 文章目录
+        Table of Contents · 期刊总目
       </p>
       <h1
-        class="mt-2 font-serif text-3xl leading-tight font-semibold tracking-tight"
+        class="mt-2 font-display text-3xl leading-tight font-bold tracking-[-0.02em]"
         style="color: var(--fg-ink);"
       >
-        {SITE.title}
+        Latest Research &amp; Notes
       </h1>
-      <p class="mt-3 mb-0 font-serif text-base leading-relaxed" style="color: var(--fg-muted);">
+      <p class="mt-2.5 mb-0 font-serif text-base leading-relaxed" style="color: var(--fg-muted);">
         {SITE.tagline}
       </p>
     </header>
@@ -42,15 +42,15 @@ const grouped = groupPostsByYear(posts);
           {grouped.map(({ year, posts: yearPosts }) => (
             <section aria-labelledby={`year-${year}`}>
               <div
-                class="mb-2 flex items-baseline justify-between border-b pb-2"
+                class="mb-2 flex items-baseline justify-between border-b-2 pb-2"
                 style="border-color: var(--border-strong);"
               >
                 <h2
                   id={`year-${year}`}
-                  class="m-0 font-mono text-xs font-medium tracking-[0.14em]"
+                  class="m-0 font-sans text-xs font-bold tracking-[0.16em] uppercase"
                   style="color: var(--fg-ink);"
                 >
-                  {year}
+                  Volume {year}
                 </h2>
                 <span class="font-mono text-[11px]" style="color: var(--fg-subtle);">
                   {yearPosts.length} 篇
@@ -60,23 +60,31 @@ const grouped = groupPostsByYear(posts);
               <ul class="m-0 list-none divide-y p-0" style="border-color: var(--border-ink);">
                 {yearPosts.map((post) => {
                   const stats = estimateReadingTime(post.body);
+                  const author = post.data.author ?? SITE.author;
                   return (
                     <li class="py-6" style="border-color: var(--border-ink);">
                       <div
-                        class="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs"
+                        class="mb-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-xs"
                         style="color: var(--fg-subtle);"
                       >
-                        <time datetime={post.data.pubDate.toISOString()}>
+                        <span
+                          class="font-bold tracking-[0.12em] uppercase"
+                          style="color: var(--accent-journal);"
+                        >
+                          {post.data.category}
+                        </span>
+                        <span aria-hidden="true">|</span>
+                        <time datetime={post.data.pubDate.toISOString()} class="font-mono">
                           {formatDate(post.data.pubDate)}
                         </time>
-                        <span>·</span>
-                        <span>约 {stats.minutes} 分钟</span>
+                        <span aria-hidden="true">|</span>
+                        <span class="font-mono">约 {stats.minutes} 分钟</span>
                       </div>
 
-                      <h3 class="m-0 font-serif text-xl leading-snug font-semibold">
+                      <h3 class="m-0 font-display text-[1.4rem] leading-snug font-bold tracking-[-0.015em]">
                         <a
                           href={`/posts/${post.id}/`}
-                          class="no-underline underline-offset-4 hover:underline"
+                          class="no-underline underline-offset-4 transition-colors hover:underline"
                           style="color: var(--fg-ink);"
                         >
                           {post.data.title}
@@ -84,25 +92,31 @@ const grouped = groupPostsByYear(posts);
                       </h3>
 
                       <p
-                        class="mt-2 mb-0 font-serif text-[15px] leading-relaxed"
+                        class="mt-2.5 mb-0 font-serif text-[15px] leading-relaxed"
                         style="color: var(--fg-muted);"
                       >
                         {post.data.description}
                       </p>
 
-                      {post.data.tags.length > 0 && (
-                        <div class="mt-3 flex flex-wrap gap-2">
-                          {post.data.tags.map((tag) => (
-                            <a
-                              href={`/tags/${encodeURIComponent(tag)}/`}
-                              class="rounded-[2px] border px-2 py-0.5 font-mono text-[11px] no-underline transition-opacity hover:opacity-75"
-                              style="border-color: var(--border-ink); color: var(--fg-subtle); background-color: var(--bg-surface);"
-                            >
-                              #{tag}
-                            </a>
-                          ))}
-                        </div>
-                      )}
+                      <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <span class="font-sans text-xs font-semibold" style="color: var(--fg-ink);">
+                          {author}
+                        </span>
+
+                        {post.data.tags.length > 0 && (
+                          <div class="flex flex-wrap gap-1.5">
+                            {post.data.tags.map((tag) => (
+                              <a
+                                href={`/tags/${encodeURIComponent(tag)}/`}
+                                class="journal-link border px-2 py-0.5 font-mono text-[11px] no-underline"
+                                style="border-color: var(--border-ink); background-color: var(--bg-paper);"
+                              >
+                                #{tag}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </li>
                   );
                 })}
