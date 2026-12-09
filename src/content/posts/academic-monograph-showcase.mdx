@@ -1,0 +1,163 @@
+---
+title: 纸墨排版与富媒体集成规范：综合渲染样文
+description: 全面验证 Astro 7 内容集合、720px 单栏学术排版、双态可折叠目录、中英混排、KaTeX 公式、Shiki 双主题代码块以及图片灯箱、循环动图、音频与视频播放器的综合样文。
+pubDate: 2026-12-09
+updatedDate: 2026-12-09
+tags:
+  - astro-7
+  - typography
+  - katex
+  - mdx
+  - rich-media
+toc: true
+draft: false
+---
+
+import FigureLightbox from '../../components/media/FigureLightbox.astro';
+import LoopVideo from '../../components/media/LoopVideo.astro';
+import AudioPlayer from '../../components/media/AudioPlayer.astro';
+import VideoPlayer from '../../components/media/VideoPlayer.astro';
+import gridPlate from '../../assets/images/monograph-grid-plate.png';
+
+本文作为 **纸墨札记（INK & PAPER）** 的基准排版样张，用于同步核验静态站点在日间宣纸白（`#FAF9F6`）与夜间深炭黑（`#111113`）双色模式下的视觉一致性、长文可读性以及全部 MDX 富媒体组件的真实交互行为[^1]。
+
+## 1. 中英文混排与学术排版元素
+
+优秀的学术数字出版物（Digital Monograph）应在屏幕媒介上延续纸本印刷的克制秩序。中文字符呈方块密度，拉丁字母具备基线与升降部变化；正文采用 `Newsreader` 与 `Noto Serif SC` 的衬线组合，使中英文在同一行高（`1.88`）与 `720px` 阅读宽度下保持均匀的视觉灰度，而目录、导航、图号与播放器控制条则切换为无衬线体 `Inter` 与等宽体 `JetBrains Mono`，形成清晰的信息层级。
+
+> Typography exists to honor content. 在纸墨极简设计中，装饰性卡片与彩色阴影被刻意克制；留白、1px 细线（hairline）与字阶本身即构成页面骨架。
+
+下表以学术三线表样式列出本站核心排版维度与设计基准：
+
+| 排版维度 | 规范参数 | 适用场景 |
+|---|---|---|
+| 正文主栏宽度 | `720px` 居中单栏 | 长文正文、公式推导、代码块与图注 |
+| 目录交互形态 | 宽屏右侧粘性可折叠 / 中小屏顶部 `<details>` | 长文结构定位与沉浸式阅读切换 |
+| 字体层次 | 衬线正文 / 无衬线界面 / 等宽代码与时间码 | 中英文混排与技术文档信息分层 |
+| 静态检索与分发 | Pagefind 分片索引 + RSS 2.0 + Sitemap | 零后端依赖的全站全文检索与订阅 |
+
+## 2. 行内与块级 KaTeX 数学公式
+
+在行内叙述中，质能方程可自然嵌入为 $E = mc^2$，复分析中的欧拉恒等式为 $e^{i\pi} + 1 = 0$，标准高斯积分则写作 $\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}$。
+
+### 2.1 离散傅里叶变换与阻尼谐振方程
+
+对于长推导与核心定理，须使用独立成行的 `$$` 定界符渲染块级居中公式（超宽公式在窄屏设备自动支持横向滚动）：
+
+$$
+X_k = \sum_{n=0}^{N-1} x_n \exp\!\left(-i \frac{2\pi}{N} k n\right), \qquad k = 0, 1, \dots, N-1
+$$
+
+二阶线性阻尼谐振系统的归一化微分方程与频域传递函数幅值如下（与下文 `Fig. 1` 图版对应）：
+
+$$
+\frac{\mathrm{d}^2 x}{\mathrm{d}t^2} + 2\zeta \omega_0 \frac{\mathrm{d}x}{\mathrm{d}t} + \omega_0^2 x = 0, \qquad
+\left|H(i\omega)\right| = \frac{1}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\zeta\omega_0\omega)^2}}
+$$
+
+### 2.2 二维正交旋转矩阵
+
+$$
+\begin{pmatrix} y_1 \\ y_2 \end{pmatrix}
+=
+\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}
+\begin{pmatrix} x_1 \\ x_2 \end{pmatrix}
+$$
+
+## 3. 多语言代码块与 Shiki 双主题高亮
+
+代码块在日间与夜间模式间自动切换 `github-light` 与 `github-dark` 配色，顶栏统一展示语言标识与单色「复制」按钮。
+
+### 3.1 TypeScript：构建期静态门控示例
+
+```ts
+export interface DeployGateResult {
+  readonly checkedAt: string;
+  readonly zeroErrors: boolean;
+  readonly indexedPages: number;
+}
+
+export function assertReleaseReady(result: DeployGateResult): void {
+  if (!result.zeroErrors || result.indexedPages <= 0) {
+    throw new Error('Static verification failed: aborting rsync deployment.');
+  }
+}
+```
+
+### 3.2 Python：阻尼包络采样函数
+
+```python
+import math
+from collections.abc import Iterator
+
+
+def damped_envelope(steps: int, zeta: float = 0.18, omega: float = 3.8) -> Iterator[tuple[float, float]]:
+    """Generate (t, x(t)) samples for an underdamped oscillator."""
+    wd = omega * math.sqrt(1.0 - zeta**2)
+    for i in range(steps):
+        t = i * 0.05
+        yield t, math.exp(-zeta * t) * math.cos(wd * t)
+```
+
+### 3.3 Shell：本地强制自检命令
+
+```bash
+# 类型校验 -> Astro 静态构建 -> 生成 Pagefind 全文索引
+npx astro check && npm run build
+```
+
+## 4. 富媒体 MDX 组件综合验证
+
+为兼顾 Git 仓库长期轻量化与阅读体验，文章插图交由 Astro 构建期原生转为 WebP，大体积动图、音频与视频统一通过外部静态 URL 挂载至纸墨定制组件。
+
+### 4.1 原生优化图片与点击放大灯箱（FigureLightbox）
+
+以下图版以本地 PNG 源图导入，构建阶段由 Astro 自动转码为响应式 WebP；点击图面可打开纸墨灯箱全屏查看细节，按 `ESC` 或点击遮罩关闭：
+
+<FigureLightbox
+  src={gridPlate}
+  alt="阻尼谐振时域响应、频域传递函数与相平面螺线的黑白学术图版"
+  figureNumber="Fig. 1"
+  caption="阻尼谐振系统三联学术图版（Astro 原生转 WebP 输出，点击图面可开启灯箱全屏审阅）。"
+  priority={true}
+/>
+
+### 4.2 轻量循环动图替代 GIF（LoopVideo）
+
+使用静音自动循环的 MP4 / WebM 替代传统高体积 GIF；支持右下角一键暂停/播放，并自动尊重系统 `prefers-reduced-motion` 无障碍偏好：
+
+<LoopVideo
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  webmSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
+  aspectRatio="16 / 9"
+  figureNumber="Fig. 2"
+  caption="外部 CC0 静音循环视频示例（MP4 + WebM 双源回退），用于替代 GIF 演示微交互与算法演化。"
+  label="花朵延时开放循环演示"
+/>
+
+### 4.3 纸墨定制音频播放器（AudioPlayer）
+
+彻底替代浏览器原生控件，统一细线边框、等宽时间码、拖拽进度条、倍速循环（`1.0×`–`2.0×`）与静音切换，并与页面其他播放器自动互斥：
+
+<AudioPlayer
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
+  title="外部托管 CC0 音频样本（T-Rex Roar）"
+  subtitle="CC0 · MP3 · EXTERNAL URL"
+  figureNumber="Audio 1"
+  caption="极简纸墨音频播放器：生产环境建议将播客、访谈或声学样本托管至宝塔静态子域名或对象存储。"
+/>
+
+### 4.4 纸墨定制视频播放器（VideoPlayer）
+
+将控制条置于画面下方的独立细线栏中，避免悬浮控件遮挡学术演示或字幕；支持点击画面启停、键盘方向键快进/退、倍速、静音与全屏切换：
+
+<VideoPlayer
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  webmSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
+  title="外部托管 CC0 视频样本（Flower Time-Lapse）"
+  aspectRatio="16 / 9"
+  figureNumber="Video 1"
+  caption="极简纸墨视频播放器：支持 MP4 / WebM 外部链接、独立细线控制栏与无障碍键盘操控。"
+/>
+
+[^1]: 本样文同时作为 `/search/`（Pagefind 本地静态全文搜索）、`/tags/`（主题标签索引）与 `/rss.xml` 的端到端构建验证样本。

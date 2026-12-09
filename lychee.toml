@@ -1,0 +1,23 @@
+# Lychee 死链扫描配置（配合 .github/workflows/link-check.yml）
+
+verbose = "info"
+no_progress = true
+max_retries = 2
+timeout = 20
+include_fragments = false
+include_verbatim = false
+scheme = ["http", "https"]
+
+# 允许常见重定向与防刷限流状态码
+accept = [200, 204, 206, 301, 302, 304, 429]
+
+# 正式切换线上域名后，将下方的 example.com 替换为你的实际忽略规则或清空
+exclude = [
+  "^https://example\\.com",
+  "^http://localhost",
+  "^http://127\\.0\\.0\\.1",
+]
+
+exclude_path = [
+  "dist/pagefind",
+]

@@ -1,0 +1,173 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata | string;
+  alt: string;
+  figureNumber?: string;
+  caption?: string;
+  priority?: boolean;
+}
+
+const { src, alt, figureNumber, caption, priority = false } = Astro.props;
+
+const isLocalImage = typeof src !== 'string';
+const fullSrc = isLocalImage
+  ? (
+      await getImage({
+        src,
+        format: 'webp',
+        width: Math.min(src.width, 1920),
+      })
+    ).src
+  : src;
+---
+
+<figure class="ink-figure" data-figure-root>
+  <button
+    type="button"
+    data-figure-trigger
+    data-full-src={fullSrc}
+    data-alt={alt}
+    data-fig-num={figureNumber ?? ''}
+    data-caption={caption ?? ''}
+    aria-label={`放大查看图片：${alt}`}
+    class="group relative block w-full cursor-zoom-in overflow-hidden rounded-[2px] border p-0 text-left transition-colors"
+    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+  >
+    {
+      isLocalImage ? (
+        <Image
+          src={src}
+          alt={alt}
+          widths={[720, 1280, 1600]}
+          sizes="(max-width: 760px) 100vw, 720px"
+          format="webp"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          class="block h-auto w-full transition-opacity duration-200 group-hover:opacity-95"
+        />
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          class="block h-auto w-full transition-opacity duration-200 group-hover:opacity-95"
+        />
+      )
+    }
+    <span
+      class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+      style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+    >
+      Zoom ↗
+    </span>
+  </button>
+
+  {
+    (figureNumber || caption) && (
+      <figcaption class="ink-figcaption">
+        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        <span>{caption}</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  function ensureLightboxDialog(): HTMLDialogElement {
+    const existing = document.getElementById('ink-figure-lightbox');
+    if (existing instanceof HTMLDialogElement) {
+      return existing;
+    }
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'ink-figure-lightbox';
+    dialog.className = 'ink-lightbox';
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', '图片灯箱预览');
+
+    dialog.innerHTML = `
+      <div class="w-full overflow-hidden rounded-[2px] border shadow-sm" style="border-color: var(--border-strong); background-color: var(--bg-paper);">
+        <div class="flex items-center justify-between gap-4 border-b px-4 py-2.5" style="border-color: var(--border-ink); background-color: var(--bg-surface);">
+          <span data-lb-fignum class="font-mono text-xs font-medium tracking-wider uppercase" style="color: var(--fg-ink);"></span>
+          <button
+            type="button"
+            data-lb-close
+            aria-label="关闭灯箱"
+            class="cursor-pointer rounded-[2px] border px-2.5 py-0.5 font-mono text-[11px] tracking-wider uppercase transition-opacity hover:opacity-75"
+            style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+          >
+            关闭 · ESC
+          </button>
+        </div>
+        <div class="flex items-center justify-center p-3 sm:p-5" style="background-color: var(--bg-paper);">
+          <img
+            data-lb-img
+            alt=""
+            class="block max-h-[76dvh] max-w-[88vw] object-contain"
+          />
+        </div>
+        <div
+          data-lb-caption-bar
+          class="border-t px-4 py-3 font-serif text-sm leading-relaxed"
+          style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-muted);"
+        ></div>
+      </div>
+    `;
+
+    const closeBtn = dialog.querySelector('[data-lb-close]');
+    closeBtn?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+
+    document.body.appendChild(dialog);
+    return dialog;
+  }
+
+  function initFigureLightbox() {
+    const triggers = document.querySelectorAll<HTMLButtonElement>('[data-figure-trigger]');
+    if (triggers.length === 0) return;
+
+    const dialog = ensureLightboxDialog();
+    const imgEl = dialog.querySelector<HTMLImageElement>('[data-lb-img]');
+    const figNumEl = dialog.querySelector<HTMLElement>('[data-lb-fignum]');
+    const captionBar = dialog.querySelector<HTMLElement>('[data-lb-caption-bar]');
+
+    for (const trigger of triggers) {
+      if (trigger.dataset.lbBound === 'true') continue;
+      trigger.dataset.lbBound = 'true';
+
+      trigger.addEventListener('click', () => {
+        const fullSrc = trigger.dataset.fullSrc ?? '';
+        const alt = trigger.dataset.alt ?? '';
+        const figNum = trigger.dataset.figNum ?? '';
+        const caption = trigger.dataset.caption ?? '';
+
+        if (imgEl) {
+          imgEl.src = fullSrc;
+          imgEl.alt = alt;
+        }
+        if (figNumEl) {
+          figNumEl.textContent = figNum || 'PLATE';
+        }
+        if (captionBar) {
+          captionBar.textContent = caption || alt;
+          captionBar.hidden = !(caption || alt);
+        }
+
+        if (!dialog.open) {
+          dialog.showModal();
+        }
+      });
+    }
+  }
+
+  initFigureLightbox();
+</script>

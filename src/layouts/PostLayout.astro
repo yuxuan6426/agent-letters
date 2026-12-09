@@ -1,0 +1,227 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata, MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import { formatDate, type PostEntry, type ReadingStats } from '../utils/posts';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  tags?: string[];
+  toc?: boolean;
+  headings?: MarkdownHeading[];
+  readingStats?: ReadingStats;
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  coverCaption?: string;
+  prevPost?: PostEntry | null;
+  nextPost?: PostEntry | null;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  tags = [],
+  toc = true,
+  headings = [],
+  readingStats,
+  cover,
+  coverAlt,
+  coverCaption,
+  prevPost = null,
+  nextPost = null,
+} = Astro.props;
+
+const showToc =
+  toc && headings.some((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
+---
+
+<BaseLayout title={title} description={description} fullWidthMain={true}>
+  <div class="post-shell">
+    <article class="post-main" data-pagefind-body>
+      <header class="mb-9 border-b pb-7" style="border-color: var(--border-ink);">
+        <div
+          class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs"
+          style="color: var(--fg-subtle);"
+        >
+          <time datetime={pubDate.toISOString()} data-pagefind-meta="date">
+            {formatDate(pubDate)}
+          </time>
+          {
+            updatedDate && updatedDate.valueOf() !== pubDate.valueOf() && (
+              <time datetime={updatedDate.toISOString()}>
+                修订 {formatDate(updatedDate)}
+              </time>
+            )
+          }
+          {
+            readingStats && (
+              <span>
+                {readingStats.words.toLocaleString('zh-CN')} 字词 · 约 {readingStats.minutes} 分钟
+              </span>
+            )
+          }
+        </div>
+
+        <h1
+          class="font-serif text-3xl leading-tight font-semibold tracking-tight sm:text-[2.1rem]"
+          style="color: var(--fg-ink); text-wrap: balance;"
+          data-pagefind-meta="title"
+        >
+          {title}
+        </h1>
+
+        <p class="mt-4 font-serif text-base leading-relaxed" style="color: var(--fg-muted);">
+          {description}
+        </p>
+
+        {
+          tags.length > 0 && (
+            <ul class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0" data-pagefind-ignore>
+              {tags.map((tag) => (
+                <li>
+                  <a
+                    href={`/tags/${encodeURIComponent(tag)}/`}
+                    class="inline-block rounded-[2px] border px-2 py-0.5 font-mono text-[11px] no-underline transition-colors hover:opacity-80"
+                    style="border-color: var(--border-ink); color: var(--fg-muted); background-color: var(--bg-surface);"
+                  >
+                    #{tag}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </header>
+
+      {
+        cover && (
+          <figure class="ink-figure mb-9">
+            <div
+              class="overflow-hidden rounded-[2px] border"
+              style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+            >
+              <Image
+                src={cover}
+                alt={coverAlt ?? title}
+                widths={[720, 1280]}
+                sizes="(max-width: 760px) 100vw, 720px"
+                format="webp"
+                class="block h-auto w-full"
+              />
+            </div>
+            {coverCaption && <figcaption class="ink-figcaption">{coverCaption}</figcaption>}
+          </figure>
+        )
+      }
+
+      {showToc && <Toc headings={headings} variant="mobile" />}
+
+      <div class="prose">
+        <slot />
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav
+            aria-label="上下篇导航"
+            class="mt-14 grid grid-cols-1 gap-4 border-t pt-7 sm:grid-cols-2"
+            style="border-color: var(--border-ink);"
+            data-pagefind-ignore
+          >
+            <div>
+              {prevPost && (
+                <a href={`/posts/${prevPost.id}/`} class="group block no-underline">
+                  <span
+                    class="block font-mono text-[11px] tracking-wider uppercase"
+                    style="color: var(--fg-subtle);"
+                  >
+                    ← 较早一篇
+                  </span>
+                  <span
+                    class="mt-1 block font-serif text-sm font-medium group-hover:underline"
+                    style="color: var(--fg-ink);"
+                  >
+                    {prevPost.data.title}
+                  </span>
+                </a>
+              )}
+            </div>
+            <div class="sm:text-right">
+              {nextPost && (
+                <a href={`/posts/${nextPost.id}/`} class="group block no-underline">
+                  <span
+                    class="block font-mono text-[11px] tracking-wider uppercase"
+                    style="color: var(--fg-subtle);"
+                  >
+                    较新一篇 →
+                  </span>
+                  <span
+                    class="mt-1 block font-serif text-sm font-medium group-hover:underline"
+                    style="color: var(--fg-ink);"
+                  >
+                    {nextPost.data.title}
+                  </span>
+                </a>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </article>
+
+    {showToc && <Toc headings={headings} variant="desktop" />}
+  </div>
+
+  <script is:inline>
+    (() => {
+      const blocks = document.querySelectorAll('.prose pre.astro-code');
+      for (const pre of blocks) {
+        if (pre.parentElement?.classList.contains('code-block-shell')) continue;
+
+        const lang = (pre.getAttribute('data-language') || 'text').toUpperCase();
+        const shell = document.createElement('div');
+        shell.className = 'code-block-shell';
+
+        const bar = document.createElement('div');
+        bar.className = 'code-block-bar';
+
+        const label = document.createElement('span');
+        label.textContent = lang;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = '复制';
+        btn.setAttribute('aria-label', `复制 ${lang} 代码`);
+
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '已复制';
+            btn.setAttribute('data-copied', 'true');
+            window.setTimeout(() => {
+              btn.textContent = '复制';
+              btn.removeAttribute('data-copied');
+            }, 1800);
+          } catch {
+            btn.textContent = '复制失败';
+            window.setTimeout(() => {
+              btn.textContent = '复制';
+            }, 1800);
+          }
+        });
+
+        bar.append(label, btn);
+        pre.parentNode?.insertBefore(shell, pre);
+        shell.append(bar, pre);
+      }
+    })();
+  </script>
+</BaseLayout>

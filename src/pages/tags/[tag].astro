@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  estimateReadingTime,
+  formatDate,
+  getPublishedPosts,
+  getTagCounts,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tagCounts = getTagCounts(posts);
+
+  return tagCounts.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((post) => post.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`包含标签 #${tag} 的全部归档文章。`}>
+  <section>
+    <header class="mb-9 border-b pb-6" style="border-color: var(--border-ink);">
+      <div class="mb-2 font-mono text-xs" style="color: var(--fg-subtle);">
+        <a href="/tags/" class="underline-offset-4 hover:underline" style="color: var(--fg-muted);">
+          ← 全部标签
+        </a>
+      </div>
+      <h1 class="m-0 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+        #{tag}
+      </h1>
+      <p class="mt-2 mb-0 font-mono text-xs" style="color: var(--fg-subtle);">
+        共 {posts.length} 篇文章
+      </p>
+    </header>
+
+    <ul class="m-0 list-none divide-y p-0" style="border-color: var(--border-ink);">
+      {
+        posts.map((post) => {
+          const stats = estimateReadingTime(post.body);
+          return (
+            <li class="py-6" style="border-color: var(--border-ink);">
+              <div
+                class="mb-1.5 flex items-center gap-3 font-mono text-xs"
+                style="color: var(--fg-subtle);"
+              >
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <span>·</span>
+                <span>约 {stats.minutes} 分钟</span>
+              </div>
+              <h2 class="m-0 font-serif text-xl leading-snug font-semibold">
+                <a
+                  href={`/posts/${post.id}/`}
+                  class="no-underline underline-offset-4 hover:underline"
+                  style="color: var(--fg-ink);"
+                >
+                  {post.data.title}
+                </a>
+              </h2>
+              <p
+                class="mt-2 mb-0 font-serif text-[15px] leading-relaxed"
+                style="color: var(--fg-muted);"
+              >
+                {post.data.description}
+              </p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,4 @@
+site: dist
+exclude_selectors:
+  - ".katex-mathml"
+  - "[data-pagefind-ignore]"

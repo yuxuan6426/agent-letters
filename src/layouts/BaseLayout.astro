@@ -1,0 +1,170 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  fullWidthMain?: boolean;
+}
+
+const { title, description = SITE.description, fullWidthMain = false } = Astro.props;
+
+const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} · ${SITE.enTitle}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const currentPath = Astro.url.pathname;
+
+function isNavActive(href: string): boolean {
+  if (href === '/') {
+    return currentPath === '/' || currentPath.startsWith('/posts/');
+  }
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.title} RSS`}
+      href="/rss.xml"
+    />
+    {SITE.fontPreconnectOrigins.map((origin) => <link rel="preconnect" href={origin} crossorigin />)}
+    <link rel="stylesheet" href={SITE.fontStylesheetUrl} />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        const storageKey = 'ink-theme';
+        const saved = localStorage.getItem(storageKey);
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = saved ? saved === 'dark' : prefersDark;
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <div class="w-full px-5 sm:px-8">
+      <header
+        class="ink-container flex flex-wrap items-baseline justify-between gap-4 border-b py-6"
+        style="border-color: var(--border-ink);"
+      >
+        <a
+          href="/"
+          class="inline-flex items-baseline gap-2.5 no-underline transition-opacity hover:opacity-75"
+          style="color: var(--fg-ink);"
+        >
+          <span class="font-serif text-lg font-semibold tracking-tight">{SITE.title}</span>
+          <span
+            class="font-mono text-[11px] tracking-[0.14em] uppercase"
+            style="color: var(--fg-subtle);"
+          >
+            {SITE.enTitle}
+          </span>
+        </a>
+
+        <nav aria-label="主导航" class="flex flex-wrap items-center gap-5 text-sm">
+          {
+            SITE.nav.map((item) => {
+              const active = isNavActive(item.href);
+              return (
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  class="no-underline transition-colors hover:opacity-100"
+                  style={`color: ${active ? 'var(--fg-ink)' : 'var(--fg-muted)'}; font-weight: ${active ? '500' : '400'};`}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="切换纸墨明暗主题"
+            class="inline-flex cursor-pointer items-center gap-1.5 rounded-[2px] border px-2.5 py-1 font-mono text-[11px] tracking-wider uppercase transition-colors hover:opacity-85"
+            style="border-color: var(--border-ink); color: var(--fg-ink); background-color: var(--bg-surface);"
+          >
+            <span id="theme-toggle-label">纸 / 墨</span>
+          </button>
+        </nav>
+      </header>
+    </div>
+
+    <main class="w-full flex-1 px-5 py-10 sm:px-8 sm:py-14">
+      {
+        fullWidthMain ? (
+          <slot />
+        ) : (
+          <div class="ink-container">
+            <slot />
+          </div>
+        )
+      }
+    </main>
+
+    <div class="w-full px-5 sm:px-8">
+      <footer
+        class="ink-container flex flex-col items-start justify-between gap-2 border-t py-6 text-xs sm:flex-row sm:items-center"
+        style="border-color: var(--border-ink); color: var(--fg-subtle);"
+      >
+        <span>© {new Date().getFullYear()} {SITE.author} · {SITE.title}</span>
+        <div class="flex items-center gap-4 font-mono text-[11px]">
+          <a
+            href="/rss.xml"
+            class="underline-offset-4 hover:underline"
+            style="color: var(--fg-muted);"
+          >
+            RSS
+          </a>
+          <a
+            href="/sitemap-index.xml"
+            class="underline-offset-4 hover:underline"
+            style="color: var(--fg-muted);"
+          >
+            Sitemap
+          </a>
+          <span>Static · Astro 7</span>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (() => {
+        const storageKey = 'ink-theme';
+        const btn = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-toggle-label');
+
+        const syncLabel = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          if (label) {
+            label.textContent = isDark ? '墨 · DARK' : '纸 · LIGHT';
+          }
+          if (btn) {
+            btn.setAttribute('aria-pressed', String(isDark));
+          }
+        };
+
+        syncLabel();
+
+        btn?.addEventListener('click', () => {
+          const nextDark = !document.documentElement.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', nextDark);
+          document.documentElement.dataset.theme = nextDark ? 'dark' : 'light';
+          localStorage.setItem(storageKey, nextDark ? 'dark' : 'light');
+          syncLabel();
+        });
+      })();
+    </script>
+  </body>
+</html>

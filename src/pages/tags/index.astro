@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTagCounts } from '../../utils/posts';
+
+const posts = await getPublishedPosts();
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout title="标签索引" description="按主题标签浏览全部归档文章。">
+  <section>
+    <header class="mb-9 border-b pb-6" style="border-color: var(--border-ink);">
+      <p
+        class="m-0 font-mono text-[11px] tracking-[0.16em] uppercase"
+        style="color: var(--fg-subtle);"
+      >
+        Subjects · 主题索引
+      </p>
+      <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight" style="color: var(--fg-ink);">
+        标签索引
+      </h1>
+      <p class="mt-2 mb-0 font-serif text-sm" style="color: var(--fg-muted);">
+        共 {tags.length} 个主题标签，覆盖 {posts.length} 篇已发布文章。
+      </p>
+    </header>
+
+    {
+      tags.length === 0 ? (
+        <p class="font-serif text-sm" style="color: var(--fg-muted);">
+          当前尚无标签。
+        </p>
+      ) : (
+        <ul class="m-0 flex list-none flex-wrap gap-3 p-0">
+          {tags.map(({ tag, count }) => (
+            <li>
+              <a
+                href={`/tags/${encodeURIComponent(tag)}/`}
+                class="inline-flex items-baseline gap-2 rounded-[2px] border px-3 py-1.5 font-mono text-xs no-underline transition-colors hover:opacity-80"
+                style="border-color: var(--border-ink); background-color: var(--bg-surface); color: var(--fg-ink);"
+              >
+                <span>#{tag}</span>
+                <span class="text-[11px]" style="color: var(--fg-subtle);">
+                  {count}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>

@@ -1,0 +1,562 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg-paper: #faf9f6;
+  --bg-surface: #f3f1ec;
+  --bg-elevated: #ffffff;
+  --fg-ink: #18181b;
+  --fg-muted: #52525b;
+  --fg-subtle: #71717a;
+  --border-ink: #e4e4e7;
+  --border-strong: #18181b;
+  --accent-bg: #18181b;
+  --accent-fg: #faf9f6;
+  --code-bg: #f5f4ef;
+
+  --font-serif:
+    "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia,
+    "Times New Roman", serif;
+  --font-sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui,
+    -apple-system, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html.dark {
+  --bg-paper: #111113;
+  --bg-surface: #18181b;
+  --bg-elevated: #1e1e22;
+  --fg-ink: #e4e4e7;
+  --fg-muted: #a1a1aa;
+  --fg-subtle: #71717a;
+  --border-ink: #27272a;
+  --border-strong: #e4e4e7;
+  --accent-bg: #e4e4e7;
+  --accent-fg: #111113;
+  --code-bg: #161619;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-paper);
+    color: var(--fg-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-paper);
+    color: var(--fg-ink);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-variant-ligatures: contextual;
+  }
+
+  ::selection {
+    background-color: var(--accent-bg);
+    color: var(--accent-fg);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible {
+    outline: 1.5px solid var(--border-strong);
+    outline-offset: 2px;
+  }
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* 严格 720px 主轴容器 */
+.ink-container {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+/* 文章页响应双态网格：宽屏保持 720px 正文严格居中，右侧留白区放可折叠 TOC */
+.post-shell {
+  width: 100%;
+}
+
+.post-main {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+@media (min-width: 1280px) {
+  .post-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .post-main {
+    grid-column: 2;
+    margin-inline: 0;
+  }
+
+  .post-toc-rail {
+    grid-column: 3;
+    position: sticky;
+    top: 2.5rem;
+    max-width: 240px;
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+}
+
+/* 学术长文正文排版（720px 纸墨衬线） */
+.prose {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.88;
+  color: var(--fg-ink);
+  text-autospace: normal;
+  word-break: break-word;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  font-family: var(--font-serif);
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-ink);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  scroll-margin-top: 2rem;
+  text-wrap: balance;
+}
+
+.prose h3 {
+  font-family: var(--font-serif);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  scroll-margin-top: 2rem;
+}
+
+.prose h4 {
+  font-family: var(--font-sans);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+  scroll-margin-top: 2rem;
+}
+
+.prose p {
+  margin-top: 0;
+  margin-bottom: 1.3rem;
+  text-wrap: pretty;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--fg-ink);
+}
+
+.prose em {
+  font-style: italic;
+}
+
+.prose a {
+  color: var(--fg-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-subtle);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease, opacity 140ms ease;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--border-strong);
+  opacity: 0.78;
+}
+
+.prose ul,
+.prose ol {
+  margin-top: 0;
+  margin-bottom: 1.35rem;
+  padding-left: 1.5rem;
+}
+
+.prose ul {
+  list-style-type: disc;
+}
+
+.prose ol {
+  list-style-type: decimal;
+}
+
+.prose li {
+  margin-bottom: 0.45rem;
+}
+
+.prose li::marker {
+  color: var(--fg-subtle);
+}
+
+.prose blockquote {
+  margin: 1.85rem 0;
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  border-left: 2px solid var(--border-strong);
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-ink);
+  margin: 2.5rem 0;
+}
+
+/* 学术三线表 */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  border-top: 1.5px solid var(--border-strong);
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.prose thead th {
+  font-weight: 600;
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--fg-ink);
+}
+
+.prose tbody td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border-ink);
+  color: var(--fg-muted);
+  vertical-align: top;
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 脚注区 */
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-ink);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--fg-muted);
+}
+
+.prose .footnotes h2 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.prose sup a[data-footnote-ref] {
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  text-decoration: none;
+  padding: 0 0.12rem;
+}
+
+/* 行内代码 */
+.prose :not(pre) > code {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-ink);
+  border-radius: 2px;
+  padding: 0.1rem 0.36rem;
+  font-size: 0.84em;
+  color: var(--fg-ink);
+}
+
+/* Shiki 双主题代码块与复制条 */
+.code-block-shell {
+  position: relative;
+  margin: 1.85rem 0;
+  border: 1px solid var(--border-ink);
+  border-radius: 2px;
+  background-color: var(--code-bg);
+  overflow: hidden;
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.42rem 0.9rem;
+  border-bottom: 1px solid var(--border-ink);
+  background-color: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-subtle);
+}
+
+.code-copy-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border-ink);
+  border-radius: 2px;
+  padding: 0.14rem 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.code-copy-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--fg-ink);
+}
+
+.code-copy-btn[data-copied="true"] {
+  border-color: var(--border-strong);
+  background-color: var(--accent-bg);
+  color: var(--accent-fg);
+}
+
+.prose .astro-code {
+  margin: 1.85rem 0;
+  border: 1px solid var(--border-ink);
+  border-radius: 2px;
+  padding: 1rem 1.2rem;
+  font-size: 0.85rem;
+  line-height: 1.68;
+  overflow-x: auto;
+  background-color: var(--code-bg) !important;
+}
+
+.code-block-shell .astro-code {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--code-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+/* KaTeX 公式样式 */
+.prose .katex-display {
+  margin: 1.85rem 0;
+  padding: 0.65rem 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  text-align: center;
+}
+
+.prose .katex {
+  color: var(--fg-ink);
+  font-size: 1.03em;
+}
+
+/* 学术图注统一风格 */
+.ink-figure {
+  margin: 2rem 0;
+}
+
+.ink-figcaption {
+  margin-top: 0.7rem;
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--fg-muted);
+}
+
+.ink-fig-num {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--fg-ink);
+  margin-right: 0.55rem;
+}
+
+/* 纸墨自定义进度条（AudioPlayer / VideoPlayer 共用） */
+.ink-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+.ink-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fg-ink) 0%,
+    var(--fg-ink) var(--progress, 0%),
+    var(--border-ink) var(--progress, 0%),
+    var(--border-ink) 100%
+  );
+}
+
+.ink-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 1px;
+  background-color: var(--fg-ink);
+  border: 1px solid var(--bg-paper);
+  transition: transform 120ms ease;
+}
+
+.ink-range:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.ink-range::-moz-range-track {
+  height: 2px;
+  background-color: var(--border-ink);
+}
+
+.ink-range::-moz-range-progress {
+  height: 2px;
+  background-color: var(--fg-ink);
+}
+
+.ink-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  background-color: var(--fg-ink);
+  border: 1px solid var(--bg-paper);
+}
+
+/* 纸墨灯箱（原生 dialog） */
+dialog.ink-lightbox {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(94vw, 1280px);
+  max-height: 92dvh;
+  margin: auto;
+  overflow: visible;
+  color: var(--fg-ink);
+}
+
+dialog.ink-lightbox::backdrop {
+  background-color: color-mix(in srgb, var(--bg-paper) 88%, transparent);
+  backdrop-filter: blur(5px);
+}
+
+dialog.ink-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 目录滚动高亮 */
+.toc-link {
+  display: block;
+  padding: 0.22rem 0 0.22rem 0.7rem;
+  border-left: 1.5px solid transparent;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.toc-link:hover {
+  color: var(--fg-ink);
+}
+
+.toc-link[data-active="true"] {
+  color: var(--fg-ink);
+  border-left-color: var(--border-strong);
+  font-weight: 500;
+}
+
+/* 移动端 details 摘要箭头精简 */
+details.toc-mobile > summary {
+  list-style: none;
+}
+
+details.toc-mobile > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.toc-mobile[open] .toc-mobile-chevron {
+  transform: rotate(90deg);
+}
+
+/* Pagefind 搜索高亮与条目样式 */
+.search-result-excerpt mark {
+  background-color: transparent;
+  color: var(--fg-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
+}

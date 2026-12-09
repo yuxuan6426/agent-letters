@@ -1,0 +1,123 @@
+---
+interface Props {
+  src: string;
+  webmSrc?: string;
+  poster?: string;
+  aspectRatio?: string;
+  figureNumber?: string;
+  caption?: string;
+  label?: string;
+}
+
+const {
+  src,
+  webmSrc,
+  poster,
+  aspectRatio = '16 / 9',
+  figureNumber,
+  caption,
+  label = '循环演示视频',
+} = Astro.props;
+---
+
+<figure class="ink-figure" data-loop-video>
+  <div
+    class="relative overflow-hidden rounded-[2px] border"
+    style={`aspect-ratio: ${aspectRatio}; border-color: var(--border-ink); background-color: var(--bg-surface);`}
+  >
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="metadata"
+      poster={poster}
+      aria-label={label}
+      data-lv-video
+      class="block h-full w-full object-cover"
+    >
+      {webmSrc && <source src={webmSrc} type="video/webm" />}
+      <source src={src} type="video/mp4" />
+    </video>
+
+    <button
+      type="button"
+      data-lv-toggle
+      aria-label="暂停或继续循环动图"
+      class="absolute right-2.5 bottom-2.5 cursor-pointer rounded-[2px] border px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase transition-opacity hover:opacity-85"
+      style="border-color: var(--border-ink); background-color: color-mix(in srgb, var(--bg-paper) 92%, transparent); color: var(--fg-ink);"
+    >
+      LOOP · 暂停
+    </button>
+
+    <div
+      data-lv-error
+      hidden
+      class="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center"
+      style="background-color: var(--bg-surface); color: var(--fg-muted);"
+    >
+      <span class="font-mono text-xs tracking-wider uppercase" style="color: var(--fg-ink);">
+        MEDIA UNAVAILABLE
+      </span>
+      <span class="text-xs">外部循环视频加载失败，请稍后重试或检查媒体源地址。</span>
+    </div>
+  </div>
+
+  {
+    (figureNumber || caption) && (
+      <figcaption class="ink-figcaption">
+        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        <span>{caption}</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  function initLoopVideos() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const roots = document.querySelectorAll<HTMLElement>('[data-loop-video]');
+
+    for (const root of roots) {
+      if (root.dataset.lvBound === 'true') continue;
+      root.dataset.lvBound = 'true';
+
+      const video = root.querySelector<HTMLVideoElement>('[data-lv-video]');
+      const toggle = root.querySelector<HTMLButtonElement>('[data-lv-toggle]');
+      const errorBox = root.querySelector<HTMLElement>('[data-lv-error]');
+      if (!video || !toggle) continue;
+
+      const syncState = () => {
+        toggle.textContent = video.paused ? 'LOOP · 播放' : 'LOOP · 暂停';
+        toggle.setAttribute('aria-pressed', String(!video.paused));
+      };
+
+      if (prefersReduced) {
+        video.pause();
+      }
+      syncState();
+
+      video.addEventListener('play', syncState);
+      video.addEventListener('pause', syncState);
+      video.addEventListener('error', () => {
+        if (errorBox) errorBox.hidden = false;
+      });
+
+      const sources = video.querySelectorAll('source');
+      const lastSource = sources[sources.length - 1];
+      lastSource?.addEventListener('error', () => {
+        if (errorBox) errorBox.hidden = false;
+      });
+
+      toggle.addEventListener('click', () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }
+  }
+
+  initLoopVideos();
+</script>

@@ -1,0 +1,86 @@
+name: Build and Deploy to Baota
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check, build static site, and index with Pagefind
+        run: npm run build
+
+      - name: Verify critical static artifacts
+        run: |
+          test -f dist/index.html
+          test -f dist/rss.xml
+          test -f dist/sitemap-index.xml
+          test -f dist/pagefind/pagefind.js
+
+      - name: Sync dist/ to Baota static directory via rsync
+        env:
+          BT_SSH_HOST: ${{ secrets.BT_SSH_HOST }}
+          BT_SSH_PORT: ${{ secrets.BT_SSH_PORT }}
+          BT_SSH_USER: ${{ secrets.BT_SSH_USER }}
+          BT_SSH_PRIVATE_KEY: ${{ secrets.BT_SSH_PRIVATE_KEY }}
+          BT_REMOTE_DIR: ${{ secrets.BT_REMOTE_DIR }}
+          BT_SSH_KNOWN_HOSTS: ${{ secrets.BT_SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "${BT_SSH_HOST:-}" ] || [ -z "${BT_SSH_USER:-}" ] || [ -z "${BT_SSH_PRIVATE_KEY:-}" ] || [ -z "${BT_REMOTE_DIR:-}" ]; then
+            {
+              echo "### 宝塔同步已跳过（等待配置 Secrets）"
+              echo ""
+              echo "本次已完成 \`astro check\`、\`astro build\` 与 \`pagefind\` 全量构建校验。"
+              echo "请在仓库 **Settings -> Secrets and variables -> Actions** 中补齐以下 Secrets 后重新推送或手动触发 \`workflow_dispatch\`："
+              echo ""
+              echo "- \`BT_SSH_HOST\`：服务器公网 IP 或域名"
+              echo "- \`BT_SSH_PORT\`：SSH 端口（默认 \`22\`）"
+              echo "- \`BT_SSH_USER\`：低权限专职部署用户名"
+              echo "- \`BT_SSH_PRIVATE_KEY\`：ED25519 私钥完整内容"
+              echo "- \`BT_REMOTE_DIR\`：宝塔纯静态站点根目录（例如 \`/www/wwwroot/blog.yourdomain.com\`）"
+              echo "- \`BT_SSH_KNOWN_HOSTS\`（可选）：通过 \`ssh-keyscan\` 获取的服务器指纹"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipping rsync deploy: Baota SSH secrets are not configured yet."
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$BT_SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          PORT="${BT_SSH_PORT:-22}"
+          if [ -n "${BT_SSH_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$BT_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 644 ~/.ssh/known_hosts
+            HOST_KEY_OPT="-o StrictHostKeyChecking=yes"
+          else
+            HOST_KEY_OPT="-o StrictHostKeyChecking=accept-new"
+          fi
+
+          REMOTE_TARGET="${BT_REMOTE_DIR%/}/"
+          rsync -avz --delete --delay-updates \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT} ${HOST_KEY_OPT}" \
+            dist/ "${BT_SSH_USER}@${BT_SSH_HOST}:${REMOTE_TARGET}"

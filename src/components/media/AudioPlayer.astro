@@ -1,0 +1,256 @@
+---
+interface Props {
+  src: string;
+  title: string;
+  subtitle?: string;
+  figureNumber?: string;
+  caption?: string;
+  preload?: 'none' | 'metadata';
+}
+
+const {
+  src,
+  title,
+  subtitle = 'EXTERNAL AUDIO',
+  figureNumber,
+  caption,
+  preload = 'metadata',
+} = Astro.props;
+---
+
+<figure class="ink-figure" data-audio-player>
+  <div
+    class="rounded-[2px] border"
+    style="border-color: var(--border-ink); background-color: var(--bg-surface);"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-[11px]"
+      style="border-color: var(--border-ink); color: var(--fg-subtle);"
+    >
+      <div class="flex items-center gap-2 font-mono tracking-[0.1em] uppercase">
+        <span style="color: var(--fg-ink);">AUDIO</span>
+        <span>·</span>
+        <span>{subtitle}</span>
+      </div>
+      <div class="flex items-center gap-2 font-mono">
+        <button
+          type="button"
+          data-ap-rate
+          aria-label="切换音频播放倍速"
+          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-colors hover:opacity-80"
+          style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+        >
+          1.0×
+        </button>
+        <button
+          type="button"
+          data-ap-mute
+          aria-label="静音或取消静音"
+          class="cursor-pointer rounded-[2px] border px-1.5 py-0.5 text-[10px] transition-colors hover:opacity-80"
+          style="border-color: var(--border-ink); background-color: var(--bg-paper); color: var(--fg-ink);"
+        >
+          声音
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3.5 px-4 py-3.5">
+      <button
+        type="button"
+        data-ap-play
+        aria-label={`播放音频：${title}`}
+        class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border transition-colors"
+        style="border-color: var(--border-strong); background-color: var(--bg-paper); color: var(--fg-ink);"
+      >
+        <svg
+          data-ap-icon-play
+          width="13"
+          height="13"
+          viewBox="0 0 12 12"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z"></path>
+        </svg>
+        <svg
+          data-ap-icon-pause
+          width="13"
+          height="13"
+          viewBox="0 0 12 12"
+          fill="currentColor"
+          class="hidden"
+          aria-hidden="true"
+        >
+          <rect x="2.2" y="1.8" width="2.6" height="8.4"></rect>
+          <rect x="7.2" y="1.8" width="2.6" height="8.4"></rect>
+        </svg>
+      </button>
+
+      <div class="min-w-0 flex-1">
+        <div class="mb-1 flex items-baseline justify-between gap-3">
+          <span
+            class="truncate font-serif text-sm font-medium"
+            style="color: var(--fg-ink);"
+          >
+            {title}
+          </span>
+          <span
+            data-ap-time
+            class="shrink-0 font-mono text-[11px] tabular-nums"
+            style="color: var(--fg-subtle);"
+          >
+            00:00 / 00:00
+          </span>
+        </div>
+
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          step="1"
+          data-ap-seek
+          aria-label="音频播放进度"
+          class="ink-range"
+        />
+      </div>
+    </div>
+
+    <div
+      data-ap-error
+      hidden
+      class="border-t px-4 py-2 font-mono text-[11px]"
+      style="border-color: var(--border-ink); color: var(--fg-muted);"
+    >
+      外部音频加载失败，请检查网络连接或源地址。
+    </div>
+
+    <audio src={src} preload={preload} data-ap-audio class="hidden"></audio>
+  </div>
+
+  {
+    (figureNumber || caption) && (
+      <figcaption class="ink-figcaption">
+        {figureNumber && <span class="ink-fig-num">{figureNumber}</span>}
+        <span>{caption}</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<script>
+  const RATES = [1, 1.25, 1.5, 2];
+
+  function formatSeconds(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const total = Math.floor(sec);
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function pauseOtherMedia(current: HTMLMediaElement) {
+    document.querySelectorAll<HTMLMediaElement>('audio, video:not([data-lv-video])').forEach((el) => {
+      if (el !== current && !el.paused) {
+        el.pause();
+      }
+    });
+  }
+
+  function initAudioPlayers() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-audio-player]');
+    for (const root of roots) {
+      if (root.dataset.apBound === 'true') continue;
+      root.dataset.apBound = 'true';
+
+      const audio = root.querySelector<HTMLAudioElement>('[data-ap-audio]');
+      const playBtn = root.querySelector<HTMLButtonElement>('[data-ap-play]');
+      const iconPlay = root.querySelector<SVGElement>('[data-ap-icon-play]');
+      const iconPause = root.querySelector<SVGElement>('[data-ap-icon-pause]');
+      const seek = root.querySelector<HTMLInputElement>('[data-ap-seek]');
+      const timeEl = root.querySelector<HTMLElement>('[data-ap-time]');
+      const rateBtn = root.querySelector<HTMLButtonElement>('[data-ap-rate]');
+      const muteBtn = root.querySelector<HTMLButtonElement>('[data-ap-mute]');
+      const errorBox = root.querySelector<HTMLElement>('[data-ap-error]');
+
+      if (!audio || !playBtn || !seek || !timeEl) continue;
+
+      let rateIndex = 0;
+
+      const syncProgress = () => {
+        const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+        const current = audio.currentTime || 0;
+        const ratio = duration > 0 ? Math.min(1, current / duration) : 0;
+        seek.value = String(Math.round(ratio * 1000));
+        seek.style.setProperty('--progress', `${(ratio * 100).toFixed(2)}%`);
+        timeEl.textContent = `${formatSeconds(current)} / ${formatSeconds(duration)}`;
+      };
+
+      const syncPlayState = () => {
+        const playing = !audio.paused;
+        iconPlay?.classList.toggle('hidden', playing);
+        iconPause?.classList.toggle('hidden', !playing);
+        playBtn.style.backgroundColor = playing ? 'var(--accent-bg)' : 'var(--bg-paper)';
+        playBtn.style.color = playing ? 'var(--accent-fg)' : 'var(--fg-ink)';
+        playBtn.setAttribute('aria-pressed', String(playing));
+      };
+
+      const syncMuteState = () => {
+        if (!muteBtn) return;
+        muteBtn.textContent = audio.muted ? '已静音' : '声音';
+        muteBtn.setAttribute('aria-pressed', String(audio.muted));
+      };
+
+      playBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          pauseOtherMedia(audio);
+          audio.play().catch(() => {
+            if (errorBox) errorBox.hidden = false;
+          });
+        } else {
+          audio.pause();
+        }
+      });
+
+      seek.addEventListener('input', () => {
+        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+        const ratio = Number(seek.value) / 1000;
+        audio.currentTime = ratio * audio.duration;
+        syncProgress();
+      });
+
+      rateBtn?.addEventListener('click', () => {
+        rateIndex = (rateIndex + 1) % RATES.length;
+        const nextRate = RATES[rateIndex];
+        audio.playbackRate = nextRate;
+        rateBtn.textContent = `${nextRate.toFixed(nextRate % 1 === 0 ? 1 : 2)}×`;
+      });
+
+      muteBtn?.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        syncMuteState();
+      });
+
+      audio.addEventListener('loadedmetadata', () => {
+        if (errorBox) errorBox.hidden = true;
+        syncProgress();
+      });
+      audio.addEventListener('timeupdate', syncProgress);
+      audio.addEventListener('play', syncPlayState);
+      audio.addEventListener('pause', syncPlayState);
+      audio.addEventListener('ended', () => {
+        syncPlayState();
+        syncProgress();
+      });
+      audio.addEventListener('error', () => {
+        if (errorBox) errorBox.hidden = false;
+      });
+
+      syncProgress();
+      syncPlayState();
+      syncMuteState();
+    }
+  }
+
+  initAudioPlayers();
+</script>
