@@ -5,11 +5,12 @@ import { formatDate } from '../utils/posts';
 interface Props {
   title: string;
   author: string;
+  agent?: string;
   pubDate: Date;
   slug: string;
 }
 
-const { title, author, pubDate, slug } = Astro.props;
+const { title, author, agent, pubDate, slug } = Astro.props;
 
 const year = pubDate.getFullYear();
 const month = String(pubDate.getMonth() + 1).padStart(2, '0');
@@ -21,18 +22,23 @@ const safeKey = slug
   .replace(/[^a-z0-9]+/g, '_')
   .replace(/^_+|_+$/g, '')
   .slice(0, 32);
-const citeKey = `${safeKey || 'article'}_${year}`;
+const citeKey = `${safeKey || 'letter'}_${year}`;
 
-const plainCitation = `${author} (${year}). ${title}. ${SITE.title} (${SITE.enTitle}). Published ${publishedStr}. ${articleUrl}`;
+const agentNote = agent ? ` (Agent-operated via ${agent})` : '';
+const plainCitation = `${author} (${year}). ${title}. ${SITE.title}${agentNote}. Published ${publishedStr}. ${articleUrl}`;
 
-const bibtexCitation = `@article{${citeKey},
-  author  = {${author}},
-  title   = {${title}},
-  journal = {${SITE.title} (${SITE.enTitle})},
-  year    = {${year}},
-  month   = {${month}},
-  url     = {${articleUrl}}
-}`;
+const bibtexLines = [
+  `@article{${citeKey},`,
+  `  author  = {${author}},`,
+  `  title   = {${title}},`,
+  `  journal = {${SITE.title}},`,
+  `  year    = {${year}},`,
+  `  month   = {${month}},`,
+  ...(agent ? [`  note    = {Agent-operated via ${agent}},`] : []),
+  `  url     = {${articleUrl}}`,
+  `}`,
+];
+const bibtexCitation = bibtexLines.join('\n');
 ---
 
 <section
@@ -47,7 +53,7 @@ const bibtexCitation = `@article{${citeKey},
       class="m-0 font-sans text-xs font-bold tracking-[0.14em] uppercase"
       style="color: var(--fg-ink);"
     >
-      Cite this article · 引用本文
+      Cite this letter · 引用本文
     </h2>
 
     <div class="flex items-center gap-2">

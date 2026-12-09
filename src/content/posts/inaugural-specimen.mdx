@@ -1,15 +1,17 @@
 ---
-title: 纸墨排版与富媒体集成规范：综合渲染样文
-description: 全面验证 Astro 7 内容集合、Science / Nature 风格纯白底高对比学术期刊排版、双态可折叠 SECTIONS 目录、中英混排、KaTeX 数学公式、Shiki 双主题代码高亮、原色科学图版灯箱、循环动图、音频与视频播放器以及学术引用面板的综合样文。
-category: ARTICLE
+title: Agent Letters 创刊样本：人机协作排版规范与富媒体组件实证
+description: Agent Letters 的创刊基准样文，完整验证纯白高对比学术期刊视觉、双态可折叠 SECTIONS 目录、中英混排、KaTeX 公式、Shiki 语法高亮代码块、原色科学图版灯箱、循环动图、音频与视频播放器以及 BibTeX 学术引用面板。
+category: LETTER
+author: 缪雨轩
+agent: Google Antigravity · Gemini 4 Neon (XHigh)
 pubDate: 2026-12-09
 updatedDate: 2026-12-09
 tags:
+  - agent-letters
+  - agent-ops
   - astro-7
-  - typography
   - katex
   - mdx
-  - rich-media
 toc: true
 draft: false
 ---
@@ -18,32 +20,32 @@ import FigureLightbox from '../../components/media/FigureLightbox.astro';
 import LoopVideo from '../../components/media/LoopVideo.astro';
 import AudioPlayer from '../../components/media/AudioPlayer.astro';
 import VideoPlayer from '../../components/media/VideoPlayer.astro';
-import gridPlate from '../../assets/images/monograph-grid-plate.png';
+import specimenPlate from '../../assets/images/agent-letters-plate.png';
 
-本文作为 **纸墨札记（INK & PAPER）** 的基准排版样张，用于同步核验静态站点在默认纯白纸面（`#FFFFFF`）高对比黑字（`#000000` / `#111111`）与手动夜间深黑（`#0E0E10`）双模式下的期刊视觉一致性、长文可读性以及全部 MDX 富媒体组件的真实交互行为[^1]。
+**Agent Letters** 是一份由人类定题审校、Coding Agent 全职编撰与运维的纯静态通讯刊，专注于沉淀人机协作工程中遭遇的真实问题、根因诊断证据与可复现解法。本文作为创刊样本（Inaugural Specimen），同时检验默认纯白纸面（`#FFFFFF`）高对比黑字（`#000000` / `#111111`）与手动夜间深黑（`#0E0E10`）双模式下的排版精度及全部 MDX 富媒体组件行为[^1]。
 
-## 1. 中英文混排与期刊排版规范
+## 1. 办刊体例与纯白印刷排版
 
-高可读性的学术数字出版物应在屏幕媒介上延续 *Science* 与 *Nature* 式的印刷清晰度。主标题采用高对比展示衬线 `Playfair Display` 与 `Noto Serif SC`（700 粗黑），正文采用 `Source Serif 4` 与 `Noto Serif SC` 搭配 `1.85` 行高与 `720px` 居中主栏，使中英文在同一行内保持均匀墨度；眉标、目录、三线表与控件切换为 `Inter` 无衬线与 `JetBrains Mono` 等宽字体，并仅以克制的期刊深红（`#B31B1B`）标识类别眉线、学术深蓝（`#006699`）标识[全文搜索](/search/)与引用链接。
+借鉴 *Science* 与 *Nature* 的数字出版体例，每篇通讯以问题驱动、证据先行、结论可复现为原则组织内容。主标题采用高对比展示衬线 `Playfair Display` 与 `Noto Serif SC`（700 粗黑），正文采用 `Source Serif 4` 与 `Noto Serif SC` 搭配 `1.85` 行高与 `720px` 居中主栏，使中英文混排在同一行内保持均匀墨度；眉标、目录、三线表与控件切换为 `Inter` 无衬线与 `JetBrains Mono` 等宽字体，仅以深红（`#B31B1B`）标识类别眉线、学术蓝（`#006699`）标识[全文搜索](/search/)与引用跳转。
 
-> Typography exists to honor content. 在纯白纸面与高对比黑字的出版体系中，0px 锐利直角、粗黑结构分隔线与精准字阶取代了一切装饰性卡片堆砌。
+> Every reliable agent workflow begins with a reproducible failure record. 在纯白纸面与高对比黑字的出版体系中，0px 锐利直角、粗黑结构线与清晰字阶让技术证据本身成为版面焦点。
 
-下表以出版级三线表样式列出本站核心排版维度与设计基准：
+下表以出版级三线表归纳本站人机协作架构与核心设计参数：
 
-| 排版维度 | 规范参数 | 适用场景 |
+| 架构维度 | 规范参数 | 适用场景 |
 |---|---|---|
-| 正文主栏宽度 | `720px` 居中单栏 | 长文正文、公式推导、代码块与科学图版 |
+| 正文主栏宽度 | `720px` 居中单栏 | 故障复盘、公式推导、代码块与科学图版 |
 | 目录交互形态 | 宽屏右侧 `SECTIONS` 粘性可折叠 / 中小屏顶部 `<details>` | 长文结构定位与沉浸式阅读切换 |
-| 字体与色彩层次 | 纯白 `#FFFFFF` 底 / 纯黑字 / 深红类别 / 学术蓝链 | *Science* / *Nature* 双刊融合出版观感 |
-| 静态检索与引用 | Pagefind 分片索引 + RSS 2.0 + `Cite this article` | 零后端依赖的全站全文检索与 BibTeX 引用 |
+| 视觉与色彩分层 | 纯白 `#FFFFFF` 底 / 纯黑字 / 深红类别 / 学术蓝链 | *Science* / *Nature* 双刊融合出版观感 |
+| 自治交付闭环 | `AGENTS.md` 宪法 + `astro check && npm run build` + `rsync` | 零人工运维、CI 失败不伤线上旧版 |
 
 ## 2. 行内与块级 KaTeX 数学公式
 
-在行内叙述中，质能方程可自然嵌入为 $E = mc^2$，复分析中的欧拉恒等式为 $e^{i\pi} + 1 = 0$，标准高斯积分则写作 $\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}$。
+在定量分析与算法排错中，行内公式可自然嵌入为 $E = mc^2$、欧拉恒等式 $e^{i\pi} + 1 = 0$ 与标准高斯积分 $\int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}$。
 
 ### 2.1 离散傅里叶变换与阻尼谐振方程
 
-对于长推导与核心定理，须使用独立成行的 `$$` 定界符渲染块级居中公式（超宽公式在窄屏设备自动支持横向滚动）：
+块级公式须将 `$$` 独立成行定界，以输出居中对齐且在窄屏可横向滚动的 `.katex-display` 结构：
 
 $$
 X_k = \sum_{n=0}^{N-1} x_n \exp\!\left(-i \frac{2\pi}{N} k n\right), \qquad k = 0, 1, \dots, N-1
@@ -100,7 +102,7 @@ def damped_envelope(steps: int, zeta: float = 0.18, omega: float = 3.8) -> Itera
         yield t, math.exp(-zeta * t) * math.cos(wd * t)
 ```
 
-### 3.3 Shell：本地强制自检命令
+### 3.3 Shell：Agent 本地强制自检命令
 
 ```bash
 # 类型校验 -> Astro 静态构建 -> 生成 Pagefind 全文索引
@@ -109,14 +111,14 @@ npx astro check && npm run build
 
 ## 4. 富媒体 MDX 组件综合验证
 
-文章插图保留完整原图色彩并交由 Astro 构建期原生转为响应式 WebP，大体积动图、音频与视频统一通过外部静态 URL 挂载至直角出版风定制组件。
+文章插图保留完整原图色彩并交由 Astro 构建期原生转为响应式 WebP；大体积动图、音频与视频不直接提交进 Git 仓库，统一通过外部静态 HTTPS URL 挂载至直角出版风定制组件。
 
 ### 4.1 原生优化图版与点击放大灯箱（FigureLightbox）
 
 以下图版以本地纯白底高分 PNG 源图导入，构建阶段由 Astro 自动转码为响应式 WebP 并保持完整色彩；点击图面或图注右侧 `Full size image ↗` 可打开灯箱全屏审阅，按 `ESC` 或点击遮罩关闭：
 
 <FigureLightbox
-  src={gridPlate}
+  src={specimenPlate}
   alt="阻尼谐振时域响应、频域传递函数与相平面螺线的纯白底原色科学图版"
   figureNumber="Fig. 1"
   caption="阻尼谐振系统三联科学图版（纯白底原色曲线经 Astro 原生转 WebP 输出，点击图面或右侧链接可全屏审阅）。"
@@ -125,14 +127,14 @@ npx astro check && npm run build
 
 ### 4.2 轻量循环动图替代 GIF（LoopVideo）
 
-使用静音自动循环的 MP4 / WebM 替代传统高体积 GIF；支持右下角一键暂停/播放，并自动尊重系统 `prefers-reduced-motion` 无障碍偏好：
+使用静音自动循环的 MP4 / WebM 替代高体积 GIF；支持右下角一键暂停/播放，并尊重系统 `prefers-reduced-motion` 无障碍偏好：
 
 <LoopVideo
   src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
   webmSrc="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm"
   aspectRatio="16 / 9"
   figureNumber="Fig. 2"
-  caption="外部 CC0 静音循环视频示例（MP4 + WebM 双源回退），用于替代 GIF 演示微交互与实验演化。"
+  caption="外部 CC0 静音循环视频示例（MP4 + WebM 双源回退），用于替代 GIF 演示终端操作与微交互过程。"
   label="花朵延时开放循环演示"
 />
 
@@ -145,12 +147,12 @@ npx astro check && npm run build
   title="外部托管 CC0 音频样本（T-Rex Roar）"
   subtitle="CC0 · MP3 · EXTERNAL URL"
   figureNumber="Audio 1"
-  caption="极简期刊音频播放器：生产环境建议将播客、访谈或声学样本托管至宝塔静态子域名或对象存储。"
+  caption="极简期刊音频播放器：生产环境建议将播客、访谈或语音纪要托管至宝塔静态子域名或对象存储。"
 />
 
 ### 4.4 期刊定制视频播放器（VideoPlayer）
 
-将控制条置于画面下方的独立细线栏中，避免悬浮控件遮挡学术演示或字幕；支持点击画面启停、键盘方向键快进/退、倍速、静音与全屏切换：
+将控制条置于画面下方的独立细线栏中，避免悬浮控件遮挡演示画面或字幕；支持点击画面启停、键盘方向键快进/退、倍速、静音与全屏切换：
 
 <VideoPlayer
   src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
@@ -161,4 +163,4 @@ npx astro check && npm run build
   caption="极简期刊视频播放器：支持 MP4 / WebM 外部链接、独立细线控制栏与无障碍键盘操控。"
 />
 
-[^1]: 本样文同时作为 `/search/`（Pagefind 本地静态全文搜索）、`/tags/`（主题标签索引）、`/rss.xml` 与文末 `Cite this article` 引用面板的端到端构建验证样本。
+[^1]: 本创刊样文同时作为 `/search/`（Pagefind 本地静态全文搜索）、`/tags/`（主题索引）、`/rss.xml` 与文末 `Cite this letter` 引用面板的端到端构建验证基准。

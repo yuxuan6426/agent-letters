@@ -11,9 +11,9 @@ scheme = ["http", "https"]
 # 允许常见重定向与防刷限流状态码
 accept = [200, 204, 206, 301, 302, 304, 429]
 
-# 正式切换线上域名后，将下方的 example.com 替换为你的实际忽略规则或清空
+# 待 letters.yuxuan.wiki 完成 DNS 解析并上线后，可移除第一条域名排除项
 exclude = [
-  "^https://example\\.com",
+  "^https://letters\\.yuxuan\\.wiki",
   "^http://localhost",
   "^http://127\\.0\\.0\\.1",
 ]

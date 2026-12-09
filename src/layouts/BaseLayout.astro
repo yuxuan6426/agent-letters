@@ -10,7 +10,7 @@ interface Props {
 
 const { title, description = SITE.description, fullWidthMain = false } = Astro.props;
 
-const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} · ${SITE.enTitle}`;
+const pageTitle = title ? `${title} — ${SITE.title}` : SITE.title;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
 const currentPath = Astro.url.pathname;
 const currentYear = new Date().getFullYear();
@@ -54,24 +54,29 @@ function isNavActive(href: string): boolean {
   </head>
   <body class="flex min-h-dvh flex-col">
     <!-- Science 标志性顶部 3px 深红期刊眉线 -->
-    <div class="w-full" style="height: 3px; background-color: var(--accent-journal);" aria-hidden="true"></div>
+    <div
+      class="w-full"
+      style="height: 3px; background-color: var(--accent-journal);"
+      aria-hidden="true"
+    >
+    </div>
 
     <div class="w-full px-5 sm:px-8">
       <header class="ink-container pt-6">
         <div class="flex flex-wrap items-baseline justify-between gap-4 pb-4">
           <a
             href="/"
-            class="inline-flex items-baseline gap-3 no-underline transition-opacity hover:opacity-80"
+            class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 no-underline transition-opacity hover:opacity-80"
             style="color: var(--fg-ink);"
           >
-            <span class="font-display text-2xl leading-none font-bold tracking-tight sm:text-[1.75rem]">
+            <span class="font-display text-[1.75rem] leading-none font-bold tracking-[-0.02em] sm:text-[2rem]">
               {SITE.title}
             </span>
             <span
-              class="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase"
+              class="font-sans text-[10px] font-semibold tracking-[0.16em] uppercase"
               style="color: var(--fg-subtle);"
             >
-              {SITE.enTitle}
+              {SITE.subtitle}
             </span>
           </a>
 
@@ -80,7 +85,7 @@ function isNavActive(href: string): boolean {
               class="hidden font-mono text-[10px] tracking-[0.12em] uppercase sm:inline"
               style="color: var(--fg-subtle);"
             >
-              {SITE.journalEdition} · VOL. {currentYear}
+              VOL. {currentYear}
             </span>
             <button
               id="theme-toggle"
@@ -89,7 +94,7 @@ function isNavActive(href: string): boolean {
               class="inline-flex cursor-pointer items-center border px-2.5 py-1 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors hover:opacity-85"
               style="border-color: var(--border-strong); color: var(--fg-ink); background-color: var(--bg-paper);"
             >
-              <span id="theme-toggle-label">WHITE</span>
+              <span id="theme-toggle-label">LIGHT</span>
             </button>
           </div>
         </div>
@@ -117,12 +122,17 @@ function isNavActive(href: string): boolean {
             }
           </div>
 
-          <a
-            href="/rss.xml"
-            class="journal-link font-mono text-[11px] font-medium tracking-[0.1em] uppercase"
-          >
-            RSS Feed
-          </a>
+          <div class="flex items-center gap-4 font-mono text-[11px] font-medium tracking-[0.08em] uppercase">
+            <a
+              href={SITE.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="journal-link"
+            >
+              GitHub
+            </a>
+            <a href="/rss.xml" class="journal-link">RSS</a>
+          </div>
         </nav>
       </header>
     </div>
@@ -145,12 +155,19 @@ function isNavActive(href: string): boolean {
         style="border-color: var(--border-strong); color: var(--fg-subtle);"
       >
         <span class="font-sans">
-          © {currentYear} {SITE.author} · {SITE.title} ({SITE.enTitle})
+          © {currentYear} {SITE.author} · {SITE.title} · Code MIT / Content CC BY 4.0
         </span>
         <div class="flex items-center gap-4 font-mono text-[11px]">
           <a href="/rss.xml" class="journal-link">RSS</a>
           <a href="/sitemap-index.xml" class="journal-link">Sitemap</a>
-          <span>Static · Astro 7</span>
+          <a
+            href={SITE.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="journal-link"
+          >
+            Source
+          </a>
         </div>
       </footer>
     </div>

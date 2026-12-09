@@ -13,6 +13,7 @@ interface Props {
   description: string;
   category?: string;
   author?: string;
+  agent?: string;
   pubDate: Date;
   updatedDate?: Date;
   tags?: string[];
@@ -30,8 +31,9 @@ const {
   slug,
   title,
   description,
-  category = 'ARTICLE',
+  category = 'LETTER',
   author = SITE.author,
+  agent,
   pubDate,
   updatedDate,
   tags = [],
@@ -108,7 +110,21 @@ const showToc =
           class="mt-4 flex flex-wrap items-center justify-between gap-3 font-sans text-sm"
           style="color: var(--fg-body);"
         >
-          <span class="font-semibold" style="color: var(--fg-ink);">{author}</span>
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span class="font-semibold" style="color: var(--fg-ink);">{author}</span>
+            {
+              agent && (
+                <>
+                  <span class="text-xs" style="color: var(--border-ink);" aria-hidden="true">
+                    /
+                  </span>
+                  <span class="font-mono text-xs" style="color: var(--fg-subtle);">
+                    Agent: {agent}
+                  </span>
+                </>
+              )
+            }
+          </div>
 
           {
             tags.length > 0 && (
@@ -172,7 +188,7 @@ const showToc =
         <slot />
       </div>
 
-      <CiteBox title={title} author={author} pubDate={pubDate} slug={slug} />
+      <CiteBox title={title} author={author} agent={agent} pubDate={pubDate} slug={slug} />
 
       {
         (prevPost || nextPost) && (
@@ -189,7 +205,7 @@ const showToc =
                     class="block font-sans text-[11px] font-semibold tracking-[0.1em] uppercase"
                     style="color: var(--fg-subtle);"
                   >
-                    ← Previous Article
+                    ← Previous Letter
                   </span>
                   <span
                     class="mt-1 block font-serif text-sm font-semibold group-hover:underline"
@@ -207,7 +223,7 @@ const showToc =
                     class="block font-sans text-[11px] font-semibold tracking-[0.1em] uppercase"
                     style="color: var(--fg-subtle);"
                   >
-                    Next Article →
+                    Next Letter →
                   </span>
                   <span
                     class="mt-1 block font-serif text-sm font-semibold group-hover:underline"
