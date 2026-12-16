@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build-and-baota:
+    # A [pages-only] commit publishes GitHub Pages while leaving the domain site unchanged.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[pages-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

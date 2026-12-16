@@ -47,7 +47,7 @@
 7. **提交、推送并确认 Pages 部署结果**
    - 在 `<WORKSPACE>` 执行 `git add` 与 `git commit`（提交消息写清新增文章与资料包，并显式署名当前 Harness 名称与模型全称）。
    - 执行 `git push origin main`。
-   - 通过 `gh run list` / `gh run watch` 观察 `Build and Deploy (Pages + Baota)` 中的 `deploy-pages` 与 `build-and-baota` 完成状态。
+   - 通过 `gh run list` / `gh run watch` 观察 `Build and Deploy (Pages + Baota)` 中的 `deploy-pages` 与 `build-and-baota` 完成状态。提交说明包含 `[pages-only]` 时应看到 `build-and-baota` 跳过，`deploy-pages` 正常完成。
    - 交付最终结果：线上 GitHub Pages 文章链接、宝塔主站对应链接、GitHub `cases/<slug>/` 目录直链、CI 运行链接与可复制的一句话 Agent 提示词。
 
 ---

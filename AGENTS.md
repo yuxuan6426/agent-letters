@@ -199,7 +199,7 @@ npm run letter -- verify
 
 - [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：监听 `main` 分支推送与手动触发，包含两个独立任务：
   - `deploy-pages`：注入 `ASTRO_SITE=https://<owner>.github.io` 与 `ASTRO_BASE=/<repo>` 构建并自动部署至 GitHub Pages；
-  - `build-and-baota`：按根路径 `/` 构建并上传 `site-dist-root` 构件；当仓库已配置 `BT_SSH_HOST`、`BT_SSH_USER`、`BT_SSH_PRIVATE_KEY`、`BT_REMOTE_DIR` 时通过 `rsync -avz --delete --delay-updates` 增量同步至宝塔静态目录。
+  - `build-and-baota`：按根路径 `/` 构建并上传 `site-dist-root` 构件；当仓库已配置 `BT_SSH_HOST`、`BT_SSH_USER`、`BT_SSH_PRIVATE_KEY`、`BT_REMOTE_DIR` 时通过 `rsync -avz --delete --delay-updates` 增量同步至宝塔静态目录。`main` 分支提交消息带 `[pages-only]` 时跳过此任务，本次仅发布 GitHub Pages。
 - [.github/workflows/link-check.yml](.github/workflows/link-check.yml)：在 PR、每周定时与手动触发时使用 `lychee` 检查站内与站外链接，规则见 [lychee.toml](lychee.toml)。
 
 ## 官方参考

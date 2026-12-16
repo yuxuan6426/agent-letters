@@ -93,7 +93,7 @@ sudo chmod 600 /home/blogdeploy/.ssh/authorized_keys
 | `BT_REMOTE_DIR` | 是 | 宝塔静态站点根目录（如 `/www/wwwroot/letters.yuxuan.wiki`） |
 | `BT_SSH_KNOWN_HOSTS` | 否 | `ssh-keyscan` 输出的主机公钥指纹 |
 
-配置完成后，推送 `main` 分支或在 Actions 页面手动触发 `Build and Deploy to Baota` 即可自动同步上线。
+配置完成后，推送 `main` 分支或在 Actions 页面手动触发 `Build and Deploy to Baota` 即可自动同步上线。若本次只需发布 GitHub Pages，可在 `main` 分支提交说明加入 `[pages-only]`，工作流将跳过宝塔构建与同步任务。
 
 ---
 

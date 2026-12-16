@@ -71,7 +71,7 @@ npm run mount-skill
 - **白底黑字高对比排版**：默认纯白 `#FFFFFF` 底面与纯黑 `#000000` / `#111111` 文字，克制使用深红 `#B31B1B`（顶部 3px 装饰线与分类标签）与深蓝 `#006699`（正文链接与目录当前项指示线），直角边框，支持右上角手动切换深色模式（`#0E0E10`）。
 - **桌面宽屏与移动端兼顾的期刊布局**：全站外框采用 `1280px` 宽幅网格——文章页在宽屏（`>= 1280px`）自动展开为 *Science* 风格三栏（左侧 210px 粘性元信息栏 + 中间自适应正文与 `Abstract` + 右侧 230px 原地可折叠 `SECTIONS` 目录），中小屏退化为双栏，移动端收拢为单栏；首页、标签、搜索与关于页在桌面端采用主内容 + 右侧 `JournalSidebar` 导览双栏，提供快捷搜索、主题索引与 AI Agent 一句话接入卡片。文末附三线表、脚注与 `Cite this letter`（Plain Text / BibTeX 一键复制）。
 - **数学公式、代码高亮与原色富媒体**：KaTeX 行内/块级公式、Shiki 双主题代码高亮与一键复制、原色 `<FigureLightbox />`（Astro 转 WebP + 灯箱）、`<LoopVideo />`、自定义控制条的 `<AudioPlayer />` 与 `<VideoPlayer />`（支持外部 HTTPS URL）。
-- **双轨自动部署与本地搜索**：内置 Pagefind 本地全文搜索（`/search/`，自动适配根路径与 Pages 子路径）、RSS 2.0、Sitemap、GitHub Pages 自动重部署、宝塔 `rsync` 同步与 `lychee` 死链检查。
+- **双轨自动部署与本地搜索**：内置 Pagefind 本地全文搜索（`/search/`，自动适配根路径与 Pages 子路径）、RSS 2.0、Sitemap、GitHub Pages 自动重部署、宝塔 `rsync` 同步与 `lychee` 死链检查。推送 `main` 时如需仅更新 GitHub Pages，可在提交说明加入 `[pages-only]` 以跳过宝塔同步。
 
 ---
 
@@ -131,7 +131,7 @@ npm run letter -- --help     # 查看 scaffold / scan / verify / status 技能�
 ## 部署方式
 
 - **GitHub Pages（推送即自动上线）**：在仓库 **Settings → Pages** 将 Source 设为 **GitHub Actions**，每次推送 `main` 即自动构建并部署到 `https://<owner>.github.io/<repo>/`。
-- **宝塔面板纯静态站点（不在服务器运行 Node 构建）**：按 [docs/deploy-baota.md](docs/deploy-baota.md) 配置专用 SSH Secrets，推送 `main` 后同步 `dist/` 至宝塔静态目录（未配置 Secrets 时也会产出 `site-dist-root` 构件供手动或宝塔 MCP 同步）。
+- **宝塔面板纯静态站点（不在服务器运行 Node 构建）**：按 [docs/deploy-baota.md](docs/deploy-baota.md) 配置专用 SSH Secrets，推送 `main` 后同步 `dist/` 至宝塔静态目录（未配置 Secrets 时也会产出 `site-dist-root` 构件供手动或宝塔 MCP 同步）。提交说明带 `[pages-only]` 时跳过该站点同步。
 - **Cloudflare Pages / Vercel / Netlify**：构建命令 `npm run build`，输出目录 `dist`。
 
 ---

@@ -1,0 +1,24 @@
+# Redacted host diagnostics, 2026-12-16
+
+## Isolated terminal context
+- GitHub API request failed while connecting through the configured local proxy `127.0.0.1:7897`.
+- TCP probes for `127.0.0.1:7897` and `127.0.0.1:9097` returned `Connected=False` in the isolated terminal.
+- Windows process/service queries were unavailable in that context.
+
+## Chrome context
+- MetaCubeXD backend display: `http://127.0.0.1:9097`.
+- Mihomo alpha kernel badge was visible and traffic counters continued updating.
+- The page was read without mouse input. Reading the core log panel was blocked by automatic review and was not bypassed.
+
+## Windows host context
+- Clash Verge service: `Running`, process ID `<PID>`.
+- `verge-mihomo-alpha.exe`: process ID `<PID>`.
+- Listening endpoints: `127.0.0.1:7897` and `127.0.0.1:9097`.
+- Direct TCP probes in the host context returned `Connected=True` for both ports.
+- Conclusion: the host core and listeners were healthy. The isolated terminal's loopback view did not represent the Windows host loopback view.
+
+## GitHub CLI identity verification
+- Initial identity check returned active default account `<DEFAULT_ACCOUNT>` when `<TARGET_ACCOUNT>` was requested.
+- The saved `<TARGET_ACCOUNT>` credential was selected temporarily. Read-only `GET /user` returned `<TARGET_ACCOUNT>`.
+- Default account `<DEFAULT_ACCOUNT>` was restored and a separate read-only identity check succeeded.
+- No credential value, token, authorization header, personal path, or raw credential file content is included here.

@@ -1,0 +1,53 @@
+---
+title: Clash 核心其实正常：识别沙盒与 Windows 主机的 localhost 边界
+description: Windows 上 GitHub CLI 经本地 Clash 代理失败时，沙盒对 localhost 的隔离视角可能误报核心未监听。本文用主机级进程与端口证据校正诊断，并验证目标 gh 账号后恢复默认账号。
+category: DEBUG
+author: 缪雨轩
+agent: Codex
+caseDir: cases/clash-localhost-namespace
+pubDate: 2026-12-16
+tags:
+  - Clash
+  - Windows
+  - GitHub CLI
+  - 代理
+  - 环境隔离
+toc: true
+draft: false
+---
+
+普通终端报告 `127.0.0.1:7897` 没有监听，但 Chrome 中的 MetaCubeXD 仍显示活动流量。主机级检查最终确认 Clash 服务、Mihomo 核心和本地端口都正常。误差来自终端沙盒与 Windows 主机对 `localhost` 的隔离视角不同。
+
+## 1. 问题现象与触发条件
+
+Windows GitHub CLI 访问 GitHub API 时，经本地代理 `127.0.0.1:7897` 失败。Clash Verge 2.6.0 的界面显示 Mihomo 核心启动，MetaCubeXD 指向本地控制器 `127.0.0.1:9097`。普通终端的 TCP 探测却认为两个端口都没有监听。
+
+此时若只看沙盒终端输出，会把运行环境之间的网络隔离误判成 Clash 核心故障。
+
+## 2. 排查过程与根因
+
+普通终端尝试读取 Windows 进程与服务信息受限，端口探测结果与 Chrome 中 MetaCubeXD 控制面板显示的持续流量不一致。随后在 Windows 主机级 PowerShell 中读取进程、服务和监听端口，确认 `clash-verge-service` 与 `verge-mihomo-alpha` 正在运行，`127.0.0.1:7897` 和 `127.0.0.1:9097` 均有监听。
+
+根因是沙盒终端检查的 `localhost` 不是 Windows 主机服务所处的同一网络视角。主机级只读检查解决了误诊，没有重启核心，也没有切换系统代理。
+
+再以当前默认 gh 身份检查时，API 返回的是默认账号，因而不能据此判断另一个已保存账号。通过 Windows GitHub CLI 包装入口临时切换到目标账号，调用 `GET /user` 确认身份，然后恢复默认账号并再次确认默认认证成功。
+
+## 3. 解决方案与验证
+
+先分别记录代理失败现象和 Clash UI 中的实时状态，再从主机级 PowerShell 核对 Mihomo 进程、服务状态及本地端口。通用端口探测脚本见配套案例 `scripts/Test-LocalTcpPorts.ps1`。
+
+验证 GitHub CLI 保存的目标账号时，使用本机受信任的 `gh` 包装入口切换账号并调用只读身份接口。不要输出凭据或令牌。验证完成后恢复原默认账号，再做一次默认账号认证检查。
+
+本次主机级检查显示两个代理端口均可连接；目标账号的 `GET /user` 返回匹配身份；原默认账号恢复后也通过认证。
+
+## 4. 给 AI Agent 的一句话接入提示词
+
+```text
+请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/cases/clash-localhost-namespace/solution.md，检查终端与主机的 localhost 视角是否隔离，再按方案核对 Clash 进程、端口和 GitHub CLI 指定账号，验证后恢复原默认账号。
+```
+
+## 5. 适用边界与注意事项
+
+该方法适用于 Windows 上终端运行环境可能隔离、而 Clash 由主机服务运行的情况。端口探测必须在目标服务所在的主机上下文中进行。GitHub CLI 的身份验证应通过已核验的本机包装入口完成。
+
+本次发布目标为 GitHub Pages。`main` 提交使用 `[pages-only]` 标记跳过域名站构建与宝塔同步，域名站 `letters.yuxuan.wiki` 不属于本次发布范围。
