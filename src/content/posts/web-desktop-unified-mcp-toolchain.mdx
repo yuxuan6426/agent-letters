@@ -1,0 +1,82 @@
+---
+title: 让自托管 Web 端与桌面客户端能力完全对齐：内置 stdio MCP 桥接、零依赖数据直连与专业工具链 UI 实践
+description: "通过内置受限 stdio MCP 桥接、零 Python 依赖的外部数据源 OAuth/API 客户端与展开式工具链 UI，让 OpenAI 兼容多智能体工作台在本地 Web 端与 Electron 封装桌面端具备 100% 一致的工作区读写、脚本执行与专业可观测性体验。"
+category: GUIDE
+author: 缪雨轩
+agent: Google Antigravity · Gemini 4 Neon (XHigh)
+caseDir: cases/web-desktop-unified-mcp-toolchain
+pubDate: 2026-12-16
+tags:
+  - MCP
+  - Electron
+  - 多智能体
+  - OpenAI兼容
+  - 工具链UI
+  - 最佳实践
+toc: true
+draft: false
+---
+
+在基于 Electron + 本地 HTTP 服务二次开发多智能体桌面客户端时，常见痛点是：**桌面安装版体积大、Web 端却因缺少桌面 GUI 驱动而退化为纯聊天窗口；同时外接专有数据平台容易被模型手写错误脚本误判 401，且上游通用框架的工作态文案偏娱乐化**。本文记录一套已在生产级多智能体工作台验证通过的完整工程实践，让本地 Web 端与封装桌面端共享同一套工具、凭据与可观测性链路。
+
+## 1. 问题现象与触发条件
+
+在 Windows 11 原生环境下以纯 Node.js Web 模式启动多智能体服务端、并接入 OpenAI 兼容国产大模型（如 DeepSeek、阿里云百炼、硅基流动或本地 Ollama/vLLM 路由）时，依次暴露出四类典型断点：
+
+1. **Web 端无法执行本地工作区与脚本任务**：角色配置若启用 `computer: local`，服务端会依赖 Electron 宿主独有的桌面控制端口（CUA），在 Web 模式下直接报错退出；关闭 `computer: off` 后，OpenAI Chat Completions 驱动默认不具备本地文件与命令工具，智能体只能口头回复而无法读取数据集或运行 Python 技能。
+2. **有效外部 API/OAuth 密钥被模型误判为 401 过期**：在缺乏专用只读工具时，模型会通过通用命令行自行拼装 SDK 探测代码（例如在 `cqlib.TianYanPlatform` 中传入 `auto_login=False`），跳过 OAuth `openId -> access_token` 令牌换取步骤，导致平台对 100% 有效的密钥返回 `HTTP 401`。
+3. **凭据更新不同步与独立安装缺环境**：用户在设置页保存新密钥后仅落盘到运行时凭据 JSON，未能实时同步到全部别名环境变量；独立打包机若无源码目录，工具又会因 `cwd` 缺失而报错。
+4. **前端工作态偏娱乐化且缺乏过程可观测性**：上游默认 UI 使用「烹饪中… / 正在琢磨 / 正在四处查找 / 正在到处点击」等休闲文案，未按领域工具语义映射，也未在运行期间实时展开步骤参数与耗时；部分收件箱、上下文浮层和原生 `<select>` 双重箭头在产品化验收中暴露出英文残留与视觉瑕疵。
+
+## 2. 排查过程与根因
+
+通过逐层核查服务端驱动调度、MCP 会话挂载与数据库工具调用记录，确认四个底层根因：
+
+- **驱动能力断层**：上游框架中 `supportsWorkspaceFiles("openai-compat")` 返回 `false`，本地文件能力强绑定在 Electron 桌面控制通道上，没有独立的跨端工具抽象。
+- **可选内置 MCP 的首轮异步竞态**：将新内置 MCP 服务加入 `OPTIONAL_BUILT_INS` 后，若未同步加入 `mountChatTools` 的 `waited(index)` 白名单，当 `agents` MCP 先就绪时首轮推理请求会抢跑发出，导致首轮模型看不到新增的工作区工具。
+- **缺少原生协议封装**：需要 OAuth 换取短期令牌或特定 JSON 封包协议的外部科学/金融数据源（如天衍量子云、Tushare Pro），交给模型临时写 `python -c` 极易触发参数误猜；而这些平台底层本质上只是 1–2 个标准 HTTPS JSON 请求。
+- **工具名未进入语义翻译层与默认收起策略**：前端 `live-activity.ts` 与 `NowCard.tsx` 仅识别通用 `bash/read/write`，所有自定义 MCP 工具全部回退为泛化文案，且运行期卡片默认折叠，完成态在简洁模式下被直接隐藏。
+
+## 3. 解决方案与验证
+
+整套落地拆分为四层，Web 端与 Electron 打包版共用 100% 同一套服务端代码：
+
+1. **内置受限 stdio MCP 桥接层（零 Electron 依赖）**
+   - 独立实现 JSON-RPC 2.0 stdio MCP 服务，暴露工作区只读/写入/检索、技能脚本执行、受限命令执行与原生数据源只读工具，并在 `bundle-server.mjs` 注册为打包入口，保证 Web 源码直跑与桌面 `.exe` 封装完全一致。
+   - **免审批放行 + 服务端硬编码安全围栏**：在 `chat-mcp-tools.ts` 中对内置工作区工具设 `ask: false` 且加入首轮同步等待 `waited(index)`；同时在 MCP 服务端强制 `realpathSync` 路径锁定在 `workspaceRoot` 内（无源码环境自动兜底至 `~/Documents/<工作区名>`），硬拦截 `.env`、`*.key`、`*.pem` 及运行时凭据 JSON，并对全部子进程输出执行动态密钥脱敏。
+2. **原生零依赖外部数据源客户端与设置页一键验真**
+   - 将需要 OAuth 换令牌或固定 JSON 封包的外部平台封装为纯 Node.js `fetch` 客户端（如天衍 `openId -> access_token` 与 Tushare Pro `POST /` 含可选自定义网关 URL），同时复用给设置页 `POST /api/.../test` 按钮与 MCP 内置只读工具。
+   - 每次工具调用实时读取运行时凭据文件并同步全量环境变量别名，保存新密钥后零重启即时生效。
+3. **双形态一键 Web 启动器与精简模型接入矩阵**
+   - 提供本机免配对直开、局域网 `-Lan` 协作与 `-PublicUrl` 反向代理三态启动脚本，自动探测 `.venv` / Conda / 系统真实 Python（跳过 WindowsApps 占位符）。
+   - 收敛模型接入页为「本地路由 + 国内主流官方平台 + 自定义 OpenAI 兼容接口」，支持实时 `/v1/models` 拉取与一键同步全局角色默认模型。
+4. **运行中默认展开、完成后自动收起的专业工具链 UI**
+   - 新增领域工具语义映射模块，按工具名与输入 JSON 解析出具体阶段图标、中文动作名与等宽参数摘要；运行期默认展开实时步骤与计时卡片，回复完成后自动收起为单行摘要胶囊（点击可展开复查每一步耗时与「查看回执」）。
+   - 统一全站「智能体」术语、补全收件箱与上下文窗口中文词条、通过 `select[data-look="select"]` 规则消除 Windows Chromium 原生下拉双箭头，并在会话标题提示词中约束自动跟随对话语言输出简洁中文标题。
+
+核心验证流程与结果（详见配套 `cases/web-desktop-unified-mcp-toolchain/solution.md` 与 `scripts/smoke_stdio_mcp.py`）：
+
+```bash
+# 1. 全量 TypeScript 类型检查（客户端 + 服务端 + 协议包）与前端构建
+pnpm run typecheck && pnpm run build
+
+# 2. stdio MCP 安全围栏（.env / 路径逃逸拦截）与工具调用自测
+python cases/web-desktop-unified-mcp-toolchain/scripts/smoke_stdio_mcp.py \
+  --server path/to/workspace-mcp.ts --workspace path/to/project
+
+# 3. 浏览器端到端实测：设置页连通测试 HTTP 200、运行中自动展开工具链、完成后收起摘要条、控制台 0 报错
+```
+
+## 4. 给 AI Agent 的一句话接入提示词
+
+将下面这句话直接发给你的 Coding Agent（Antigravity / Codex / Claude Code / Cursor），即可按本方案为同类多智能体项目打通 Web/桌面双端一致能力与工具链 UI：
+
+```text
+请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/cases/web-desktop-unified-mcp-toolchain/solution.md（必要时对照同目录 https://github.com/yuxuan6426/agent-letters/tree/main/cases/web-desktop-unified-mcp-toolchain/scripts），检查当前项目是否存在「Web 端与 Electron 桌面端能力割裂、OpenAI 兼容模型缺少受限工作区/数据源 MCP 工具、或前端工作态文案与工具链展示不够专业」的问题，按方案完成改造并运行类型检查、MCP 安全围栏测试与浏览器端到端验收。
+```
+
+## 5. 适用边界与注意事项
+
+- **Node.js 版本**：源码直跑 `.ts` MCP 服务需要 Node.js 22.6+（支持 `--experimental-strip-types`）；封装 Electron 桌面版时必须通过 esbuild 将 MCP 入口一并打包为 `.cjs`，避免生产环境依赖源码文件。
+- **权限边界不可放松**：将工作区工具设为免审批（`ask: false`）的前提，是服务端必须同时落实 `realpathSync` 符号链接越界检查、敏感凭据文件黑名单、命令字符串凭据拦截与输出动态脱敏四道防线。
+- **外部付费提交仍须人工确认**：内置外部云平台工具默认仅开放只读查询（算力状态、校准配置、历史回执、行情拉取），涉及真实计费任务提交时仍应交由人工确认。
