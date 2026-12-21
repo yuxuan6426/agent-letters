@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import restrictedIds from '../config/pages-only.json';
 
 export type PostEntry = CollectionEntry<'posts'>;
 
@@ -9,7 +10,7 @@ export interface ReadingStats {
 
 // Restrict these posts before rendering routes, feeds, navigation and search.
 // A [pages-only] commit skips just one deploy and cannot enforce this policy.
-const pagesOnly = new Set(['clash-localhost-namespace']);
+const pagesOnly = new Set(restrictedIds.flatMap(id => [id, id.replaceAll('/', '-')]));
 const isProjectPages =
   import.meta.env.SITE?.replace(/\/$/, '') === 'https://yuxuan6426.github.io' &&
   import.meta.env.BASE_URL.replace(/\/$/, '') === '/agent-letters';

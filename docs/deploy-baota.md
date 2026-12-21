@@ -95,7 +95,7 @@ sudo chmod 600 /home/blogdeploy/.ssh/authorized_keys
 
 ### 仅在 GitHub Pages 展示的文章
 
-在 [文章列表](../src/utils/posts.ts) 的 `pagesOnly` 中登记文章 ID。仅当构建域名和项目路径同时对应本仓 GitHub Pages 时才包含这些文章。根路径构建会在生成文章、目录、上下篇、标签和 RSS 之前过滤，再由该结果生成搜索索引与站点地图。配套资料保留在仓库 `cases/`，不要放进 `public/`。
+已有文章运行 `npm run letter -- pages-only --slug <文章ID>`。新稿使用 `scaffold --pages-only`。提交[文章清单](../src/config/pages-only.json)，除非用户逐篇解禁，否则保留所有登记。仅当构建域名和项目路径同时对应本仓 GitHub Pages 时才包含这些文章。根路径构建会在生成文章、目录、上下篇、标签和 RSS 之前过滤，再由该结果生成搜索索引与站点地图。配套资料保留在仓库 `cases/`，不要放进 `public/`。
 
 发布前运行 `npm run letter -- verify`。最终的 `dist/` 是独立站版本。检查文章路径、RSS 和站点地图后再同步。`[pages-only]` 只控制当次推送，不能替代文章级设置。
 

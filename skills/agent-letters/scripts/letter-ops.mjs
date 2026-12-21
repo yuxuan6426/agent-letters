@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Deterministic operations CLI for the agent-letters multi-agent skill suite.
- * Subcommands: scaffold | scan | verify | status
+ * Subcommands: scaffold | pages-only | check-build | scan | verify | status
  */
 import fs from 'node:fs';
+import { pagesOnly, restrict, checkBuild } from './publication.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { execSync, spawnSync } from 'node:child_process';
@@ -18,6 +19,8 @@ const HELP_TEXT = `Usage:
 
 Subcommands:
   scaffold   Create a new post (and optional cases/<slug>/ AI-Native bundle)
+  pages-only --slug <id>  Persist a GitHub-only restriction on an existing post
+  check-build             Check the output for the current target (standalone by default)
   scan       Scan posts and cases/ for accidental secrets, tokens, or private keys
   verify     Run dual-target verification builds (root '/' and GitHub Pages '/<repo>')
   status     Inspect git status, harness thin-links, and recent GitHub Actions runs
@@ -32,6 +35,7 @@ Scaffold options:
   --tags <a,b,c>         Comma-separated tags (default: agent-ops)
   --date <YYYY-MM-DD>    Publish date (default: today)
   --with-case            Also scaffold cases/<slug>/{solution.md,agent-prompt.md,trigger/,scripts/}
+  --pages-only           Restrict this article and its case to GitHub across future syncs
   --force                Overwrite existing target files
   --root <dir>           Workspace root (default: current working directory)
 
@@ -109,6 +113,7 @@ function cmdScaffold(rawArgs) {
       agent: { type: 'string' },
       tags: { type: 'string', default: 'agent-ops' },
       date: { type: 'string' },
+      'pages-only': { type: 'boolean', default: false },
       'with-case': { type: 'boolean', default: false },
       force: { type: 'boolean', default: false },
       root: { type: 'string' },
@@ -148,7 +153,10 @@ function cmdScaffold(rawArgs) {
   const caseDir = `cases/${caseLeaf}`;
   const treeUrl = `${site.repoUrl}/tree/main/${caseDir}`;
   const rawSolutionUrl = `https://raw.githubusercontent.com/${repoSlug}/main/${caseDir}/solution.md`;
-  const articleUrl = `${site.url}/posts/${slug}/`;
+  const restricted = values['pages-only'] || pagesOnly(rootDir).includes(slug);
+  const [owner, project] = repoSlug.split('/');
+  const publicationUrl = restricted ? 'https://' + owner + '.github.io/' + project : site.url;
+  const articleUrl = publicationUrl + '/posts/' + slug + '/';
 
   const oneLinePrompt = withCase
     ? `请先阅读 ${rawSolutionUrl}（必要时对照同目录 ${treeUrl}/trigger 与 ${treeUrl}/scripts），检查当前环境是否存在同类「${title}」问题，按方案完成修复并运行验证确认通过。`
@@ -159,6 +167,7 @@ function cmdScaffold(rawArgs) {
     throw new Error(`Target post already exists: ${postPath} (pass --force to overwrite)`);
   }
 
+  if (restricted) restrict(rootDir, slug, true);
   const replacements = {
     SLUG: caseLeaf,
     TITLE: yamlScalar(title),
@@ -215,10 +224,13 @@ function cmdScaffold(rawArgs) {
       {
         status: 'ok',
         slug,
+        articleUrl,
+        pagesOnly: restricted,
         caseDir: withCase ? caseDir : null,
         created,
         oneLinePrompt,
         nextSteps: [
+          ...(restricted ? ['Commit src/config/pages-only.json with this article and include [pages-only] in the commit message.'] : []),
           'Fill in the concise article and case bundle files.',
           `Run "npm run letter -- scan --slug ${slug}" to verify no secrets leaked.`,
           'Run "npm run letter -- verify" to validate both root and GitHub Pages builds.',
@@ -482,6 +494,20 @@ function main() {
   }
 
   switch (subcommand) {
+    case 'pages-only': {
+      const { values } = parseArgs({ args: rest, options: { slug: { type: 'string' }, root: { type: 'string' } } });
+      restrict(path.resolve(values.root ?? process.cwd()), values.slug);
+      console.log('Registered GitHub-only article: ' + values.slug + '. Commit src/config/pages-only.json and use [pages-only].');
+      break;
+    }
+    case 'check-build': {
+      const { values } = parseArgs({ args: rest, options: { root: { type: 'string' } } });
+      const root = path.resolve(values.root ?? process.cwd());
+      const pages = process.env.ASTRO_SITE?.replace(/\/$/, '') === 'https://yuxuan6426.github.io'
+        && process.env.ASTRO_BASE?.replace(/\/$/, '') === '/agent-letters';
+      checkBuild(root, pages);
+      break;
+    }
     case 'scaffold':
       cmdScaffold(rest);
       break;

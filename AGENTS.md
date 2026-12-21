@@ -44,6 +44,10 @@
 
 ---
 
+### 2.3 仅发 GitHub
+
+新稿给 `scaffold` 加 `--pages-only`，旧稿执行 `npm run letter -- pages-only --slug <文章ID>`。将 `src/config/pages-only.json` 一并提交。后续同步、恢复和改稿不得移除登记，除非用户逐篇明确同意。
+
 ## 3. 目录结构与职责
 
 ```text
@@ -174,6 +178,8 @@ npm run letter -- verify
 
 新增文章或 `cases/` 资料包时，推送前还需执行 `npm run letter -- scan` 确保零敏感凭据泄露。
 
+`npm run build` 在索引完成后运行 `check-build`。宝塔只使用新生成的根路径产物，上传前在根路径环境再运行 `npm run letter -- check-build`，不直接复制 Pages 站点。
+
 ### 5.2 本地开发与静态预览
 - 后台启动开发服务器：`npx astro dev --background`（状态与日志：`npx astro dev status`、`npx astro dev logs`、`npx astro dev stop`）。
 - 测试 `/search/` 本地全文搜索：先运行 `npm run build`，再运行 `npm run preview`。
@@ -196,6 +202,8 @@ npm run letter -- verify
 ---
 
 ## 7. CI 与部署说明
+
+`[pages-only]` 只跳过一次推送。长期排除通过文章清单在生成各页面前生效。
 
 - [.github/workflows/deploy.yml](.github/workflows/deploy.yml)：监听 `main` 分支推送与手动触发，包含两个独立任务：
   - `deploy-pages`：注入 `ASTRO_SITE=https://<owner>.github.io` 与 `ASTRO_BASE=/<repo>` 构建并自动部署至 GitHub Pages；

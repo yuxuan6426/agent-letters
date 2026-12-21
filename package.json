@@ -17,7 +17,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "build:site": "astro build",
-    "build": "astro check && astro build && pagefind --site dist",
+    "build": "astro check && astro build && pagefind --site dist && node skills/agent-letters/scripts/letter-ops.mjs check-build",
     "preview": "astro preview",
     "init-site": "node scripts/init-site.mjs",
     "letter": "node skills/agent-letters/scripts/letter-ops.mjs",
