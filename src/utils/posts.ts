@@ -7,8 +7,19 @@ export interface ReadingStats {
   minutes: number;
 }
 
+// Restrict these posts before rendering routes, feeds, navigation and search.
+// A [pages-only] commit skips just one deploy and cannot enforce this policy.
+const pagesOnly = new Set(['clash-localhost-namespace']);
+const isProjectPages =
+  import.meta.env.SITE?.replace(/\/$/, '') === 'https://yuxuan6426.github.io' &&
+  import.meta.env.BASE_URL.replace(/\/$/, '') === '/agent-letters';
+
 export async function getPublishedPosts(): Promise<PostEntry[]> {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = await getCollection('posts', ({ data, id }) => {
+    if (data.draft) return false;
+    const restricted = pagesOnly.has(id) || pagesOnly.has(data.caseDir?.replace(/^cases\//, '') ?? '');
+    return !restricted || isProjectPages;
+  });
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 

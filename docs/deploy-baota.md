@@ -93,6 +93,12 @@ sudo chmod 600 /home/blogdeploy/.ssh/authorized_keys
 | `BT_REMOTE_DIR` | 是 | 宝塔静态站点根目录（如 `/www/wwwroot/letters.yuxuan.wiki`） |
 | `BT_SSH_KNOWN_HOSTS` | 否 | `ssh-keyscan` 输出的主机公钥指纹 |
 
+### 仅在 GitHub Pages 展示的文章
+
+在 [文章列表](../src/utils/posts.ts) 的 `pagesOnly` 中登记文章 ID。仅当构建域名和项目路径同时对应本仓 GitHub Pages 时才包含这些文章。根路径构建会在生成文章、目录、上下篇、标签和 RSS 之前过滤，再由该结果生成搜索索引与站点地图。配套资料保留在仓库 `cases/`，不要放进 `public/`。
+
+发布前运行 `npm run letter -- verify`。最终的 `dist/` 是独立站版本。检查文章路径、RSS 和站点地图后再同步。`[pages-only]` 只控制当次推送，不能替代文章级设置。
+
 配置完成后，推送 `main` 分支或在 Actions 页面手动触发 `Build and Deploy to Baota` 即可自动同步上线。若本次只需发布 GitHub Pages，可在 `main` 分支提交说明加入 `[pages-only]`，工作流将跳过宝塔构建与同步任务。
 
 ---
