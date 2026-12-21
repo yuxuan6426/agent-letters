@@ -31,5 +31,10 @@ jobs:
       - name: Scan built HTML and external links with lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --config lychee.toml --root-dir ${{ github.workspace }}/dist --verbose dist
+          lycheeVersion: v0.24.2
+          # Resolve our canonical URLs against this build, including unpublished PRs.
+          args: >-
+            --config lychee.toml --root-dir ${{ github.workspace }}/dist
+            --remap '^https://letters[.]yuxuan[.]wiki/(.*)$ file://${{ github.workspace }}/dist/$1'
+            --verbose dist
           fail: true
