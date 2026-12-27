@@ -166,3 +166,12 @@ import fig4F1 from '../../assets/images/fig4-moark-f1-compare.svg';
 - 魔搭免费 Studio 目前提供 `2vCPU / 8GB`、总载荷上限 `1 MiB`、单次超时 `180 s`，仅适合零依赖小脚本（免费 Notebook 按官方规则需在网页交互使用）。
 - 书生·端砚的 A100 或昇腾 910B 需审批生效后才能调用，未获批时会自动回落到 `CPU-4C-16G`；客户端 `discovery-ctl` 为官方二进制文件，需按 `SETUP_KEYS.md` 从官方页面下载并核对 SHA-256。
 - 模力方舟按量 GPU 开机按分钟计费且创建时预冻结 1 小时额度，断网或异常中断后务必先执行 `moark.py list` 核对实例状态，确认无残留再决定是否重试。
+
+## 6. 致谢
+
+本次全链路实测与 6 份模型权重的公开，特别感谢以下算力平台、硬件与上游开源社区的支持：
+
+- **算力与优惠券**：感谢**[书生·端砚（Intern Discovery）](https://intern-ai.org.cn/)**提供月度免费算力点与批作业环境；感谢**[模力方舟（Moark）](https://ai.gitee.com/)**提供按需 GPU 容器平台，特别致谢**[沐曦（MetaX）](https://www.metax-tech.com/)**提供的沐曦 C550 GPU 代金券支持；感谢**[魔搭社区（ModelScope）](https://www.modelscope.cn/)**提供免费 CPU 创空间算力与公开模型托管。
+- **上游基座与工具链**：感谢通义千问 **[Qwen2.5](https://github.com/QwenLM/Qwen2.5)**、**[PyTorch](https://pytorch.org/)**、**[Hugging Face Transformers](https://github.com/huggingface/transformers)**、**[PEFT](https://github.com/huggingface/peft)**、**[Accelerate](https://github.com/huggingface/accelerate)**、**[Safetensors](https://github.com/huggingface/safetensors)**、**[ModelScope](https://github.com/modelscope/modelscope)**、**[Paramiko](https://github.com/paramiko/paramiko)**、**[Requests](https://github.com/psf/requests)** 以及 `discovery-ctl` 客户端。
+- **上游开源数据集**：感谢 **[NiuTrans/Classical-Modern](https://github.com/NiuTrans/Classical-Modern)**（《世说新语》古文-白话平行语料，MIT）与 **[FunnySaltyFish/Better-Ruozhiba](https://github.com/FunnySaltyFish/Better-Ruozhiba)**（人工审核弱智吧问答集，Apache-2.0）。
+
