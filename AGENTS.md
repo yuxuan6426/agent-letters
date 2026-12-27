@@ -33,7 +33,7 @@
    - 如需调整导航、简介或字体 CDN，直接编辑 [src/config/site.ts](src/config/site.ts)。
    - `astro.config.mjs` 会自动读取 `src/config/site.ts` 中的 `SITE.url`，无需重复改两处。
 3. 执行双轨构建验证：`npm run letter -- verify`（或单轨 `npm run build`）。
-4. 按需挂载内置发稿技能：`npm run mount-skill`（向本机 Antigravity / Codex / Claude Code 安装 `<= 14` 行纯转发 `SKILL.md`）。
+4. 按需运行 `npm run mount-skill` 挂载内置发稿技能。Antigravity 和 Codex 共用 `~/.agents/skills` 中的转发 `SKILL.md`，Claude Code 使用 `~/.claude/skills`。入口最多 14 行。`--codex-dir <目录>` 可为指定目录额外挂载。
 
 ### 2.2 日常调用内置技能写文章与发布
 仓内内置完整多 Agent 写作与发布技能 [skills/agent-letters/SKILL.md](skills/agent-letters/SKILL.md)，提供四条确定性脚本命令：
@@ -140,10 +140,12 @@ agent-letters/
   X_k = \sum_{n=0}^{N-1} x_n e^{-i 2\pi k n / N}
   $$
   ```
+- **KaTeX 版本对齐铁律**：`package.json` 中的 `katex` 必须与 `rehype-katex` 内部依赖处于同一主次版本系列（`rehype-katex@7.x` 对应 `katex@^0.16.47`），禁止单独把外层 `katex` 升到 `0.17+` / `0.19+` 导致 `.base`/`.strut` 与 `.katex-base` 错配引发公式字符重叠；`npm run letter -- check-build` 会自动校验构建产物的 HTML/CSS 一致性。
+- **窄屏表格自动适配**：构建期 `src/utils/rehype-tables.mjs` 会自动把全部 Markdown/MDX 表格包进 `.table-scroll` 并从 `<thead>` 注入 `data-label`；`<640px` 视口自动转为竖向学术卡片，中宽屏与无表头表格由 `.table-scroll` 横向滚动兜底，`check-build` 会拦截任何未包装的裸 `<table>`。
 - 文章正文中若需链接到站内其他页面（如搜索页），请使用相对路径（如 `[全文搜索](../../search/)`），避免在 GitHub Pages 子路径部署时失效。
 
 ### 4.4 图片与富媒体组件用法
-- **本地图片**：放到 `src/assets/images/`（单张源图建议控制在 500 KB 以内、宽边不超过 `1920px`），在 `.mdx` 中静态 `import` 后传给 `<FigureLightbox />`。Astro 会在构建时自动生成响应式 WebP 且保持原图色彩。
+- **本地图片与矢量图**：放到 `src/assets/images/`（位图单张源图建议控制在 500 KB 以内、宽边不超过 `1920px`），在 `.mdx` 中静态 `import` 后传给 `<FigureLightbox />`。位图在构建时自动生成响应式 WebP；`.svg` 科研矢量图自动跳过栅格化无损直出。多张独立图可用 `<div class="ink-figure-grid">...</div>` 在页面内按两列网格组装。
 - **外部图片与音视频**：直接传入 HTTPS URL：
   ```mdx
   import FigureLightbox from '../../components/media/FigureLightbox.astro';
@@ -181,6 +183,7 @@ npm run letter -- verify
 `npm run build` 在索引完成后运行 `check-build`。宝塔只使用新生成的根路径产物，上传前在根路径环境再运行 `npm run letter -- check-build`，不直接复制 Pages 站点。
 
 ### 5.2 本地开发与静态预览
+- 修改技能挂载逻辑后，运行 `npm run mount-skill -- --dry-run`，检查默认写入共用入口和 Claude Code 入口。
 - 后台启动开发服务器：`npx astro dev --background`（状态与日志：`npx astro dev status`、`npx astro dev logs`、`npx astro dev stop`）。
 - 测试 `/search/` 本地全文搜索：先运行 `npm run build`，再运行 `npm run preview`。
 

@@ -51,7 +51,7 @@ A pure static Astro 7 blog in *Science* / *Nature* white-ground typography with 
 
 ## 内置多 Agent 写作与维护技能套件（`skills/agent-letters/`）
 
-仓库自带开源的多 Agent 技能套件，运行一条命令即可向本机 **Antigravity (`~/.agents/skills`)**、**Codex (`~/.codex/skills`)** 与 **Claude Code (`~/.claude/skills`)** 挂载 `<= 14` 行纯转发轻链接：
+运行下列命令挂载发稿技能。**Antigravity 和 Codex** 共用 `~/.agents/skills` 的一份转发入口，**Claude Code** 使用 `~/.claude/skills` 的入口。需要为指定的 Codex 技能目录额外挂载时，可传入 `--codex-dir <目录>`。
 
 ```bash
 npm run mount-skill
@@ -106,7 +106,7 @@ npm run dev                  # 启动本地开发服务器：http://localhost:43
 npm run check                # 运行 Astro 与 TypeScript 类型检查
 npm run build                # 单轨构建：astro check -> astro build -> pagefind --site dist
 npm run preview              # 本地预览 dist/ 构建结果（测试 /search/ 全文搜索）
-npm run mount-skill          # 向 Antigravity / Codex / Claude Code 挂载本机发稿技能
+npm run mount-skill          # 挂载 Antigravity/Codex 共用入口和 Claude Code 入口
 npm run letter -- --help     # 查看 scaffold / scan / verify / status 技能脚本用法
 ```
 

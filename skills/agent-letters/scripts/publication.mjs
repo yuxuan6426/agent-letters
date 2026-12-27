@@ -72,5 +72,54 @@ export function checkBuild(root, pages, log = console.log) {
         if (text.includes(needle)) throw new Error('GitHub-only reference in ' + rel + ': ' + needle);
     }
   }
+  checkTypographyIntegrity(dist);
   log('Publication check passed (' + (pages ? 'GitHub Pages' : 'standalone') + '): ' + ids.length + ' restricted IDs');
+}
+
+function checkTypographyIntegrity(dist) {
+  let bundledCss = '';
+  const htmlFiles = [];
+  for (const entry of fs.readdirSync(dist, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const p = path.join(entry.parentPath, entry.name);
+    const rel = path.relative(dist, p).split(path.sep).join('/');
+    if (rel.endsWith('.css')) bundledCss += '\n' + fs.readFileSync(p, 'utf8');
+    else if (rel.endsWith('.html')) htmlFiles.push({ rel, text: fs.readFileSync(p, 'utf8') });
+  }
+
+  let usesLegacyBase = false;
+  let usesPrefixedBase = false;
+  let usesStrut = false;
+  let hasKatexHtml = false;
+
+  for (const { rel, text } of htmlFiles) {
+    if (text.includes('class="katex-html"')) {
+      hasKatexHtml = true;
+      if (/<span class="base"/.test(text)) usesLegacyBase = true;
+      if (/<span class="katex-base"/.test(text)) usesPrefixedBase = true;
+      if (/<span class="strut"/.test(text)) usesStrut = true;
+    }
+
+    if (rel.startsWith('posts/') && text.includes('<table')) {
+      const stripped = text.replace(/<div class="table-scroll"[^>]*>\s*<table\b/g, '<div class="table-scroll-ok">');
+      if (/<table\b/i.test(stripped)) {
+        throw new Error('Unwrapped <table> without .table-scroll container in ' + rel);
+      }
+    }
+  }
+
+  if (hasKatexHtml) {
+    if (!bundledCss.includes('.katex-mathml')) {
+      throw new Error('KaTeX HTML rendered but KaTeX stylesheet (.katex-mathml) is missing from dist CSS');
+    }
+    if (usesLegacyBase && !/\.katex\s+\.base\b/.test(bundledCss)) {
+      throw new Error('KaTeX HTML/CSS mismatch: HTML emits .base (katex 0.16) but CSS lacks ".katex .base" (likely katex 0.17+/0.19 CSS)');
+    }
+    if (usesPrefixedBase && !/\.katex\s+\.katex-base\b/.test(bundledCss)) {
+      throw new Error('KaTeX HTML/CSS mismatch: HTML emits .katex-base but CSS lacks ".katex .katex-base"');
+    }
+    if (usesStrut && !/\.katex\s+\.strut\b/.test(bundledCss)) {
+      throw new Error('KaTeX HTML/CSS mismatch: HTML emits .strut but CSS lacks ".katex .strut"');
+    }
+  }
 }

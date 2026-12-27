@@ -12,7 +12,7 @@ Agent Letters 采用「**简洁人类阅读正文 + GitHub 原生 AI 资料包**
   4. `## 4. 给 AI Agent 的一句话接入提示词`：放一段可直接复制的提示词代码块，指向 `cases/<slug>/solution.md` 的 Raw URL，让其他 Agent 一句话接手并按方案落地。
   5. `## 5. 适用边界与注意事项`（可选）：说明适用版本、系统差异或已知限制。
 - **写作风格**：直接、平实、基于事实证据，不使用夸张修辞、空泛套话或无意义的工程黑话。
-- **数学与媒体**：块级公式 `$$` 必须独立成行且上下留空行；本地配图放 `src/assets/images/` 并用 `<FigureLightbox />`，大体积音视频一律用外部 HTTPS 链接。
+- **数学、表格与媒体**：块级公式 `$$` 必须独立成行且上下留空行（升级依赖时须确保 `katex` 与 `rehype-katex` 同属 `0.16.x` 系列，防止 `.base`/`.strut` 样式脱节导致公式字符重叠）；Markdown 表格在构建期由 `rehype-tables` 自动包进 `.table-scroll` 并注入 `data-label`（`<640px` 自动转为竖向卡片，中宽屏支持独立横向滚动，零整页溢出）；本地位图或纯矢量 `.svg` 放 `src/assets/images/` 并用 `<FigureLightbox />`（多张单图用 `.ink-figure-grid` 组装），大体积音视频一律用外部 HTTPS 链接。
 
 ## 2. GitHub 配套资料包（`cases/<slug>/`）
 

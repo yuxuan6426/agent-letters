@@ -6,6 +6,7 @@ import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeResponsiveTables from './src/utils/rehype-tables.mjs';
 import { SITE } from './src/config/site.ts';
 
 const site = process.env.ASTRO_SITE || SITE.url;
@@ -19,7 +20,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeResponsiveTables],
     }),
     shikiConfig: {
       themes: {

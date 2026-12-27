@@ -442,10 +442,12 @@ function cmdStatus(rawArgs) {
   const site = readSiteMeta(rootDir);
   const repoSlug = getRepoSlug(site.repoUrl);
   const pointerPath = path.join(home, '.agent-letters-workspace');
+  const sharedSkillFile = path.join(home, '.agents', 'skills', 'agent-letters', 'SKILL.md');
+  const legacyCodexSkillFile = path.join(home, '.codex', 'skills', 'agent-letters', 'SKILL.md');
 
   const harnesses = [
-    { id: 'antigravity', file: path.join(home, '.agents', 'skills', 'agent-letters', 'SKILL.md') },
-    { id: 'codex', file: path.join(home, '.codex', 'skills', 'agent-letters', 'SKILL.md') },
+    { id: 'antigravity', file: sharedSkillFile },
+    { id: 'codex', file: fs.existsSync(sharedSkillFile) ? sharedSkillFile : legacyCodexSkillFile },
     { id: 'claude-code', file: path.join(home, '.claude', 'skills', 'agent-letters', 'SKILL.md') },
   ].map((h) => ({
     id: h.id,

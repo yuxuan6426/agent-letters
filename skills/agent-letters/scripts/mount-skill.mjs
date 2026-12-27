@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Mount thin (<= 14-line) forwarding SKILL.md entries for agent-letters
- * across Antigravity (~/.agents/skills), Codex (~/.codex/skills), and Claude Code (~/.claude/skills),
+ * for Antigravity and Codex (~/.agents/skills) and Claude Code (~/.claude/skills),
  * and write the ~/.agent-letters-workspace pointer file.
  */
 import fs from 'node:fs';
@@ -14,8 +14,8 @@ const HELP_TEXT = `Usage:
 
 Options:
   --root <dir>             Agent Letters workspace root (default: current working directory)
-  --antigravity-dir <dir>  Override Antigravity/universal skills root (~/.agents/skills)
-  --codex-dir <dir>        Override Codex skills root (~/.codex/skills)
+  --antigravity-dir <dir>  Override shared Antigravity/Codex skills root (~/.agents/skills)
+  --codex-dir <dir>        Also mount into an explicitly requested Codex skills root
   --claude-dir <dir>       Override Claude Code skills root (~/.claude/skills)
   --pointer <file>         Override pointer file (~/.agent-letters-workspace)
   --dry-run                Preview files without writing
@@ -82,14 +82,6 @@ function main() {
       ),
     },
     {
-      harness: 'codex',
-      skillFile: path.join(
-        path.resolve(values['codex-dir'] ?? path.join(home, '.codex', 'skills')),
-        'agent-letters',
-        'SKILL.md'
-      ),
-    },
-    {
       harness: 'claude-code',
       skillFile: path.join(
         path.resolve(values['claude-dir'] ?? path.join(home, '.claude', 'skills')),
@@ -98,6 +90,12 @@ function main() {
       ),
     },
   ];
+  if (values['codex-dir']) {
+    const skillFile = path.resolve(values['codex-dir'], 'agent-letters', 'SKILL.md');
+    if (!targets.some((target) => target.skillFile === skillFile)) {
+      targets.push({ harness: 'codex', skillFile });
+    }
+  }
 
   const thinContent = buildThinForwarder(workspacePosix);
   const lineCount = thinContent.trimEnd().split('\n').length;
