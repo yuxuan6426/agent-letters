@@ -1,0 +1,58 @@
+{
+  "description": "Sanitized Wish-Mode JSON contract examples across Tier 1 (ModelScope free CPU), Tier 2 (InkStone batch pretraining), and Tier 3 (Moark Metax C550 isolated LoRA SFT).",
+  "examples": [
+    {
+      "run_id": "01-ms-shishuo",
+      "tier": "modelscope",
+      "corpus": "shishuo",
+      "goal": "魔搭免费 CPU 创空间零依赖训练《世说新语》字符级统计语言模型"
+    },
+    {
+      "run_id": "03-ink-shishuo",
+      "tier": "inkstone",
+      "corpus": "shishuo",
+      "steps": 240,
+      "batch_size": 16,
+      "block_size": 32,
+      "d_model": 64,
+      "n_head": 4,
+      "n_layer": 2,
+      "max_vocab": 512,
+      "lr": 0.004,
+      "expect_duration_sec": 600,
+      "resource_candidates": [[12, 12, "Ascend910B-1-64G"], [11, 13, "CPU-4C-16G"]]
+    },
+    {
+      "run_id": "07-moark-qwen15b-shishuo",
+      "tier": "moark",
+      "corpus": "shishuo",
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "zone": "metax",
+      "gpu_model_id": 25,
+      "vram": 16,
+      "max_rate": 2.5,
+      "epochs": 3,
+      "batch_size": 4,
+      "grad_accum": 4,
+      "lr": 0.0002,
+      "lora_r": 16,
+      "lora_alpha": 32
+    },
+    {
+      "run_id": "08-moark-qwen15b-ruozhiba",
+      "tier": "moark",
+      "corpus": "ruozhiba",
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "zone": "metax",
+      "gpu_model_id": 25,
+      "vram": 16,
+      "max_rate": 2.5,
+      "epochs": 3,
+      "batch_size": 4,
+      "grad_accum": 4,
+      "lr": 0.0002,
+      "lora_r": 16,
+      "lora_alpha": 32
+    }
+  ]
+}

@@ -1,0 +1,575 @@
+{
+  "datasets": {
+    "shishuo": {
+      "name": "shishuo",
+      "source_repo": "NiuTrans/Classical-Modern",
+      "source_subpath": "双语数据/世说新语",
+      "license": "MIT",
+      "commit": "4e746ea9fa99c3c0d7051c45397330bef7b0962d",
+      "chapters": 36,
+      "raw_unique_pairs": 3923,
+      "avg_classical_chars": 19.15,
+      "avg_modern_chars": 31.41,
+      "pretrain_train_lines": 3531,
+      "pretrain_val_lines": 392,
+      "sft_train": 1600,
+      "sft_val": 150,
+      "sft_test": 15,
+      "ms_cpu_payload_bytes": 125400,
+      "zero_overlap_verified": true,
+      "files_sha256": {
+        "pretrain_train.txt": "bd3dc2d788a2a40ba5bcbe7cc4f5d3bc68edc4819310c487bada2190a8ba89ac",
+        "pretrain_val.txt": "b01bd4896c55301e455cd2a0d07e4463c8ec198cea3fe27811a78c9059305c3f",
+        "sft_train.jsonl": "be7053d74a4f1d8adaf3b40bd1e183f1023359ad15bb43ad2228f771003d46cf",
+        "sft_val.jsonl": "656fc2c29b320b4f8cd520b19c294b13f577cde8e54a14766bedc880be3c9196",
+        "sft_test.jsonl": "76ffb1a2d0e5b0c251681663bac11458f68b4dfee9081d86e623554c0db0c1c7",
+        "ms_cpu_payload.json": "93a528cc5602e631e70600e8f22511dc7738d437c15b11e4670da4c3fd6a3c61"
+      }
+    },
+    "ruozhiba": {
+      "name": "ruozhiba",
+      "source_repo": "FunnySaltyFish/Better-Ruozhiba",
+      "source_subpath": "ruozhiba_qa.json",
+      "license": "Apache-2.0",
+      "commit": "1a9e0d35bc95b32fd432563f3c62a44f486de3a4",
+      "raw_unique_pairs": 1475,
+      "avg_q_chars": 25.39,
+      "avg_a_chars": 84.17,
+      "pretrain_train_lines": 1328,
+      "pretrain_val_lines": 147,
+      "sft_train": 1310,
+      "sft_val": 150,
+      "sft_test": 15,
+      "ms_cpu_payload_bytes": 455512,
+      "zero_overlap_verified": true,
+      "files_sha256": {
+        "pretrain_train.txt": "fadcd822bdfc5d4f9a1b72d7822bdbdc470b02942f56182e3fb4d2f1347f7fc4",
+        "pretrain_val.txt": "effbc1b177ef97921dfedea3bafac19bea7bc38bda26d5a622d603661866af4c",
+        "sft_train.jsonl": "9b708912f37e70ba78f3ded4f4cacc6dc5a0ba0c5aadbcb54570288ead7b0d42",
+        "sft_val.jsonl": "200f668b48b64eecfd93bafe63604c1ffd043bef2c2cfe600497cc953004ff15",
+        "sft_test.jsonl": "ec34c32bc11d4b31d507127c9b74de34fd5840e267883a555da93bd79c849547",
+        "ms_cpu_payload.json": "929c6056cc34d3fead1187ef09c4f4f130974491d9e7a34707e2b6b0898abeb9"
+      }
+    }
+  },
+  "tier1_modelscope_cpu": [
+    {
+      "run_id": "01-ms-shishuo",
+      "tier": "modelscope_free_cpu",
+      "corpus": "shishuo",
+      "hardware": "platform/2v-cpu-8g-mem",
+      "repo": "msjob-7294f3004461b15d",
+      "final_status": "Stopped",
+      "cloud_val_bpc": 7.855242,
+      "local_val_bpc": 7.855242,
+      "abs_diff": 0.0,
+      "val_ppl": 231.56,
+      "uniform_baseline_bpc": 11.226412,
+      "vocab_size": 2397,
+      "train_docs": 1800,
+      "val_docs": 250,
+      "tuned_weights": [
+        0.25,
+        0.45,
+        0.3
+      ],
+      "samples": {
+        "王丞相": "王丞相，不可以为名，不可以为名，不可以为名，不可以为名，不可以为名，不可以为名",
+        "谢太傅": "谢太傅，不可以为名，不可以为名，不可以为名，不可以为名，不可以为名，不可以为名",
+        "荀巨伯": "荀巨伯仁，不可以为名，不可以为名，不可以为名，不可以为名，不可以为名，不可以为"
+      },
+      "cost_cny": 0.0,
+      "wall_sec": 125.03,
+      "finished_at_utc": "2026-12-27T03:59:46.279750+00:00"
+    },
+    {
+      "run_id": "02-ms-ruozhiba",
+      "tier": "modelscope_free_cpu",
+      "corpus": "ruozhiba",
+      "hardware": "platform/2v-cpu-8g-mem",
+      "repo": "msjob-5de1fb0862cad695",
+      "final_status": "Stopped",
+      "cloud_val_bpc": 6.840107,
+      "local_val_bpc": 6.840107,
+      "abs_diff": 0.0,
+      "val_ppl": 114.5717,
+      "uniform_baseline_bpc": 11.36304,
+      "vocab_size": 2635,
+      "train_docs": 1200,
+      "val_docs": 140,
+      "tuned_weights": [
+        0.25,
+        0.45,
+        0.3
+      ],
+      "samples": {
+        "问：如果": "问：如果你的，而不是一个人的，而不是一个人的，而不是一个人的，而不是一个人的，而",
+        "问：为什么": "问：为什么不是一个人的，而不是一个人的，而不是一个人的，而不是一个人的，而不是一个",
+        "问：人": "问：人的，而不是一个人的，而不是一个人的，而不是一个人的，而不是一个人的，而不"
+      },
+      "cost_cny": 0.0,
+      "wall_sec": 117.89,
+      "finished_at_utc": "2026-12-27T04:01:45.996139+00:00"
+    }
+  ],
+  "tier2_inkstone_pretrain": [
+    {
+      "run_id": "03-ink-shishuo",
+      "tier": "inkstone_batch_pretrain",
+      "corpus": "shishuo",
+      "ink_name": "wish-shishu-1227132347",
+      "job_id": "7891",
+      "resource": {
+        "resource_id": 11,
+        "mirror_id": 13,
+        "config_name": "CPU-4C-16G"
+      },
+      "entitlement_notes": [
+        {
+          "resource_id": 12,
+          "label": "Ascend910B-1-64G",
+          "error": "Accelerator entitlement pending or missing"
+        }
+      ],
+      "used_points": 0,
+      "platform_run_duration": 30,
+      "wall_sec": 224.24,
+      "hashes_verified": true,
+      "metrics": {
+        "corpus": "shishuo",
+        "device": "cpu:threads=1",
+        "torch_version": "2.7.1+cpu",
+        "vocab_size": 512,
+        "n_params": 134912,
+        "d_model": 64,
+        "n_head": 4,
+        "n_layer": 2,
+        "block_size": 32,
+        "batch_size": 16,
+        "steps": 240,
+        "train_chars": 85498,
+        "val_chars": 9254,
+        "init_val_loss": 6.2344,
+        "init_val_ppl": 509.99,
+        "final_train_loss": 3.5587,
+        "final_val_loss": 3.4801,
+        "final_val_ppl": 32.46,
+        "val_loss_drop": 2.7543,
+        "elapsed_sec": 20.46,
+        "tokens_processed": 122880
+      },
+      "samples": {
+        "step_0": {
+          "王丞相": "王丞相辄辄辄客可余荀，目甚知逸处仇恐，敢转敦敢许漏徐漏尔敦既漏漏比比犹比犹忿康康媛乐作荀作簿遂婚须余儿",
+          "谢太傅": "谢太傅学三听清神亡佳经裴裴司举山荆视蓺骑陵西论别请德兄陈作吏丞竟且玄周仁量，，？比佳超即自杀中司国；；",
+          "荀巨伯": "荀伯虎袁虽虽止止善听纰伤品无】独举但目目立吏晋常藻自周李朝叹情；徐品理康仇史止立超中司理以以帝二如久"
+        },
+        "step_120": {
+          "王丞相": "王丞相。\n【任调】殷曰： 在，不，，，不。\n【德事】，遂",
+          "谢太傅": "谢太傅、答曰： 不在，不，人，。\n【方正】顾，。\n【任藻】王曰： ",
+          "荀巨伯": "荀伯，，，此，。\n【赏誉】，人人，。\n【栖侈】王曰： 何"
+        },
+        "step_240": {
+          "王丞相": "王丞相。\n【言语】殷曰： 卿，何如，，是不。\n【言语】，遂",
+          "谢太傅": "谢太傅、，乃，不，人。\n【雅媛】问武，之，因。\n【任诞】王曰： ",
+          "荀巨伯": "荀伯，，，时之。\n【赏誉】，而能为人，。\n【政行】王武帝，何"
+        }
+      },
+      "finished_at_utc": "2026-12-27T05:27:31.708089+00:00"
+    },
+    {
+      "run_id": "04-ink-ruozhiba",
+      "tier": "inkstone_batch_pretrain",
+      "corpus": "ruozhiba",
+      "ink_name": "wish-ruozhi-1227132351",
+      "job_id": "7892",
+      "resource": {
+        "resource_id": 11,
+        "mirror_id": 13,
+        "config_name": "CPU-4C-16G"
+      },
+      "entitlement_notes": [
+        {
+          "resource_id": 12,
+          "label": "Ascend910B-1-64G",
+          "error": "Accelerator entitlement pending or missing"
+        }
+      ],
+      "used_points": 0,
+      "platform_run_duration": 30,
+      "wall_sec": 345.87,
+      "hashes_verified": true,
+      "metrics": {
+        "corpus": "ruozhiba",
+        "device": "cpu:threads=1",
+        "torch_version": "2.7.1+cpu",
+        "vocab_size": 512,
+        "n_params": 134912,
+        "d_model": 64,
+        "n_head": 4,
+        "n_layer": 2,
+        "block_size": 32,
+        "batch_size": 16,
+        "steps": 240,
+        "train_chars": 153956,
+        "val_chars": 16486,
+        "init_val_loss": 6.2187,
+        "init_val_ppl": 502.03,
+        "final_train_loss": 4.6005,
+        "final_val_loss": 4.4182,
+        "final_val_ppl": 82.95,
+        "val_loss_drop": 1.8005,
+        "elapsed_sec": 20.48,
+        "tokens_processed": 122880
+      },
+      "samples": {
+        "step_0": {
+          "问：如果": "问：如果说就某所完鸡“这产都地可啊石合称问杀方伤几小以因起还亲卡题像够够像觉母像特，功就及就喻其早牛三像",
+          "问：为什么": "问：为什么别样备部交压鸡吸备亲号地原回！学是式吗吗小择山统母保尝交义全作长长都早，么像都喜虽作充全色义作喜",
+          "问：人": "问：人样称问吸况持员够石钱都并是平最以光但衣含 形备中长次经话含件期觉足足鸡处觉母喜们害全这这，，色回"
+        },
+        "step_120": {
+          "问：如果": "问：如果的而是，这为所，，，。而了是我，，的的的",
+          "问：为什么": "问：为什么的在能因，的这一，。如，，是的，",
+          "问：人": "问：人的不，这。这是一以因我以，不不么这在的不我，，，是可是"
+        },
+        "step_240": {
+          "问：如果": "问：如果而是而以这果为这。，为如可是不了是我为你的和的 不是",
+          "问：为什么": "问：为什么的在我，的一，一，，\"的你",
+          "问：人": "问：人不是这不。这以是而是一么因我 一不不么这在的不我，一我，这可是"
+        }
+      },
+      "finished_at_utc": "2026-12-27T05:29:37.719354+00:00"
+    }
+  ],
+  "tier3_moark_lora_2x2": [
+    {
+      "run_id": "05-moark-qwen05b-shishuo",
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "corpus": "shishuo",
+      "gpu_name": "MetaX C550",
+      "peak_vram_gb": 3.51,
+      "train_sec": 281.63,
+      "wall_sec": 464.06,
+      "estimated_voucher_cost_cny": 0.3223,
+      "before_val_loss": 2.8177,
+      "after_val_loss": 2.1578,
+      "before_val_ppl": 16.74,
+      "after_val_ppl": 8.65,
+      "val_ppl_reduction_pct": 48.31,
+      "before_test_char_f1": 0.5091,
+      "after_test_char_f1": 0.569,
+      "adapter_tar_mb": 33.09,
+      "trainable_ratio_pct": 1.75,
+      "top_examples": [
+        {
+          "id": "shishuo-ac9d4edd83",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n攀着树枝，抓住柳条儿，泪流不止。",
+          "reference": "攀枝执条，泫然流泪。",
+          "before": "攀折枝条，涕泗横流。",
+          "after": "攀折其枝，流涕殆尽。",
+          "before_chars": 10,
+          "after_chars": 10,
+          "ref_chars": 10,
+          "before_char_f1": 0.6,
+          "after_char_f1": 0.5
+        },
+        {
+          "id": "shishuo-0cae1de043",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n当时有人从长安来，元帝问起洛阳的情况，听完后不自觉的伤心流泪。",
+          "reference": "有人从长安来，元帝问洛下消息，潸然流涕。",
+          "before": "当时有人从长安来，元帝问起洛阳的情况，听罢心中伤感流涕。",
+          "after": "时人从长安来，帝问洛中事，因流涕而泣。",
+          "before_chars": 28,
+          "after_chars": 19,
+          "ref_chars": 20,
+          "before_char_f1": 0.625,
+          "after_char_f1": 0.6667
+        },
+        {
+          "id": "shishuo-bfc8f57d5f",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n刘参军说： 伯禽那样显贵，还不免受到鞭打，何况你呢！",
+          "reference": "刘曰： 伯禽之贵，尚不免挞，而况于卿？",
+          "before": "刘参军曰：伯禽如此显赫，尚且受罚，况汝乎？",
+          "after": "参曰： 傅子弘如此贵，未免被挞，何若卿？",
+          "before_chars": 21,
+          "after_chars": 20,
+          "ref_chars": 19,
+          "before_char_f1": 0.5128,
+          "after_char_f1": 0.4865
+        },
+        {
+          "id": "shishuo-0aff5567b1",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n孙子荆年轻的时候想要做个隐士，他本来要对王武子说 要枕石漱流 ，却因为口误说成 漱石枕流 。",
+          "reference": "孙子荆年少时欲隐，语王武子 当枕石漱流 ，误曰 漱石枕流 。",
+          "before": "孙叔宝年少时想做隐士，本来是要对王武子说：「要枕石而漱流」，却因为口误说成：「漱石而枕流」。",
+          "after": "孙少时欲作幽人，本欲对王曰： 要枕石而漱流 ，乃因口误云： 游石枕流。",
+          "before_chars": 46,
+          "after_chars": 35,
+          "ref_chars": 30,
+          "before_char_f1": 0.5556,
+          "after_char_f1": 0.5862
+        },
+        {
+          "id": "shishuo-b46e96c29d",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n韩寿的相貌很美，贾充聘他来做属官。",
+          "reference": "韩寿美姿容，贾充辟以为掾。",
+          "before": "韩寿容貌甚美，贾充聘之为属官。",
+          "after": "寿形甚佳，充以寿为奴婢。",
+          "before_chars": 15,
+          "after_chars": 12,
+          "ref_chars": 13,
+          "before_char_f1": 0.6429,
+          "after_char_f1": 0.48
+        }
+      ]
+    },
+    {
+      "run_id": "06-moark-qwen05b-ruozhiba",
+      "base_model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "corpus": "ruozhiba",
+      "gpu_name": "MetaX C550",
+      "peak_vram_gb": 3.85,
+      "train_sec": 234.46,
+      "wall_sec": 399.51,
+      "estimated_voucher_cost_cny": 0.2774,
+      "before_val_loss": 1.9907,
+      "after_val_loss": 1.8688,
+      "before_val_ppl": 7.32,
+      "after_val_ppl": 6.48,
+      "val_ppl_reduction_pct": 11.48,
+      "before_test_char_f1": 0.2708,
+      "after_test_char_f1": 0.3763,
+      "adapter_tar_mb": 31.14,
+      "trainable_ratio_pct": 1.75,
+      "top_examples": [
+        {
+          "id": "ruozhiba-7befb50c44",
+          "instruction": "买了一对哑铃，可是怎么摇都摇不响",
+          "reference": "因为哑铃是健身器材，不是铃铛，所以不会发出声音。",
+          "before": "因为哑铃是哑铃，不是乐器。",
+          "after": "因为哑铃是用来锻炼身体的，而不是用来发声的。如果你想要摇出声音，你需要使用一个发声器或者扬声器。",
+          "before_chars": 13,
+          "after_chars": 48,
+          "ref_chars": 24,
+          "before_char_f1": 0.5946,
+          "after_char_f1": 0.4444
+        },
+        {
+          "id": "ruozhiba-c4de6f78cf",
+          "instruction": "乞丐讨饭为什么不讨早饭？",
+          "reference": "对于乞讨者来说，他们所能获取到的食物取决于施舍方的给予，并不是固定的，无法确切的像其余人一样，一定能在早上获得“早餐”。",
+          "before": "因为早饭是早餐，而乞丐没有时间吃饭。",
+          "after": "因为\"早饭\"是晚上的餐食，而乞丐通常在晚上或周末才出现，所以他们可能不会去讨早饭。此外，\"早饭\"这个词本身并不意味着需要花费时间来准备，只是指晚餐前的一顿饭。所以，乞丐讨饭不讨早饭是因为他们的需求和生活方式不同。",
+          "before_chars": 18,
+          "after_chars": 106,
+          "ref_chars": 60,
+          "before_char_f1": 0.1795,
+          "after_char_f1": 0.3133
+        },
+        {
+          "id": "ruozhiba-bd9077a4de",
+          "instruction": "“怎么才五成啊？” “五成？五成是人家的”",
+          "reference": "这句话化用了《让子弹飞》中的台词，原台词是：“怎么才七成啊？”“七成？七成是人家的。”不过在这里，双方都是五成，导致这句话等于废话，起到了独特的幽默效果。",
+          "before": "哈哈，这真是个有趣的梗！",
+          "after": "这句话的意思是说，他家的菜已经炒好了，还没有开始烹饪。这里的“五成”并不是指菜的成熟度，而是指菜的价格。所以，“五成”是人家的，而不是他的。",
+          "before_chars": 12,
+          "after_chars": 70,
+          "ref_chars": 77,
+          "before_char_f1": 0.0899,
+          "after_char_f1": 0.3946
+        },
+        {
+          "id": "ruozhiba-b71ff4b600",
+          "instruction": "不是说酒后吐真言吗？为什么酒驾的人都说自己没喝酒？",
+          "reference": "这是因为酒后吐真言是指人在酒精的影响下，可能会说出平时不敢或不愿意说的真实想法。而酒驾的人说自己没喝酒，是因为他们知道酒驾是违法的，为了避免处罚，他们可能会选择撒谎。这两者并不矛盾，因为酒精的影响并不能改变人的意识，人们仍然可以选择说谎。",
+          "before": "因为酒驾的人都是在醉酒的状态下驾驶，所以他们都说自己是“酒驾”。",
+          "after": "这是因为\"酒后吐真言\"是一种比喻，用来形容一个人在醉酒状态下说出的话是真实的，但实际上并没有喝过酒。而\"酒驾\"是指驾驶车辆时违反了交通法规的行为，而不是真的没有喝过酒。所以，即使有人在酒后说自己没喝酒，这并不意味着他们真的没有喝过酒。",
+          "before_chars": 32,
+          "after_chars": 117,
+          "ref_chars": 119,
+          "before_char_f1": 0.2914,
+          "after_char_f1": 0.5169
+        },
+        {
+          "id": "ruozhiba-12d657a73d",
+          "instruction": "我死了之后骨灰能做成干粉灭火器吗",
+          "reference": "理论上，人的骨灰是由高温焚烧后的骨骼碎片磨成的粉末，主要成分是磷酸钙，这种物质并没有灭火的效果。而且，干粉灭火器中的干粉是由硫酸氢钠、重碱、硅油等多种化学物质混合而成的，这些物质具有抑制燃烧反应的能力。所以，人的骨灰不能做成干粉灭火器。",
+          "before": "不能，因为干粉灭火器是用二氧化碳或者泡沫等化学物质制成的，而骨灰是由古代人类死亡后遗下的矿物质和有机物组成的，两者成分完全不同，所以无法转化成干粉灭火器。",
+          "after": "不能。干粉灭火器是通过化学反应产生泡沫来灭火的，而骨灰是由古代人类遗体经过高温烧结后形成的，其成分和性质都不适合用于灭火。此外，干粉灭火器需要在使用前进行检查和测试，以确保其有效性和安全性。所以，即使你的骨灰可以变成干粉灭火器，但也不能用它来灭火。",
+          "before_chars": 77,
+          "after_chars": 124,
+          "ref_chars": 118,
+          "before_char_f1": 0.4615,
+          "after_char_f1": 0.4711
+        }
+      ]
+    },
+    {
+      "run_id": "07-moark-qwen15b-shishuo",
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "corpus": "shishuo",
+      "gpu_name": "MetaX C550",
+      "peak_vram_gb": 5.64,
+      "train_sec": 331.38,
+      "wall_sec": 607.74,
+      "estimated_voucher_cost_cny": 0.422,
+      "before_val_loss": 2.4314,
+      "after_val_loss": 1.7244,
+      "before_val_ppl": 11.38,
+      "after_val_ppl": 5.61,
+      "val_ppl_reduction_pct": 50.69,
+      "before_test_char_f1": 0.5221,
+      "after_test_char_f1": 0.5992,
+      "adapter_tar_mb": 65.26,
+      "trainable_ratio_pct": 1.182,
+      "top_examples": [
+        {
+          "id": "shishuo-ac9d4edd83",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n攀着树枝，抓住柳条儿，泪流不止。",
+          "reference": "攀枝执条，泫然流泪。",
+          "before": "攀枝折条，涕泗横流。",
+          "after": "攀枝折条，涕泗横流。",
+          "before_chars": 10,
+          "after_chars": 10,
+          "ref_chars": 10,
+          "before_char_f1": 0.6,
+          "after_char_f1": 0.6
+        },
+        {
+          "id": "shishuo-0cae1de043",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n当时有人从长安来，元帝问起洛阳的情况，听完后不自觉的伤心流泪。",
+          "reference": "有人从长安来，元帝问洛下消息，潸然流涕。",
+          "before": "时有自长安来者，元帝问洛阳状，听之而泣下沾襟。",
+          "after": "时有自长安来者，帝问洛阳事，既而流涕。",
+          "before_chars": 23,
+          "after_chars": 19,
+          "ref_chars": 20,
+          "before_char_f1": 0.5581,
+          "after_char_f1": 0.6154
+        },
+        {
+          "id": "shishuo-bfc8f57d5f",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n刘参军说： 伯禽那样显贵，还不免受到鞭打，何况你呢！",
+          "reference": "刘曰： 伯禽之贵，尚不免挞，而况于卿？",
+          "before": "参军云： 伯禽之尊，犹不免笞挞，况君乎！",
+          "after": "刘曰： 伯禽虽贵，犹不免笞，况汝邪？",
+          "before_chars": 20,
+          "after_chars": 18,
+          "ref_chars": 19,
+          "before_char_f1": 0.5405,
+          "after_char_f1": 0.6857
+        },
+        {
+          "id": "shishuo-0aff5567b1",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n孙子荆年轻的时候想要做个隐士，他本来要对王武子说 要枕石漱流 ，却因为口误说成 漱石枕流 。",
+          "reference": "孙子荆年少时欲隐，语王武子 当枕石漱流 ，误曰 漱石枕流 。",
+          "before": "孙康少时欲为隐者，本欲对王武子云：“枕石漱流。”而以误言“漱石枕流”。",
+          "after": "孙荆少欲为隐者，本欲云枕石漱流，因口误作漱石枕流。",
+          "before_chars": 35,
+          "after_chars": 25,
+          "ref_chars": 30,
+          "before_char_f1": 0.623,
+          "after_char_f1": 0.6667
+        },
+        {
+          "id": "shishuo-b46e96c29d",
+          "instruction": "请将下面这句话改写为《世说新语》风格的文言文：\n韩寿的相貌很美，贾充聘他来做属官。",
+          "reference": "韩寿美姿容，贾充辟以为掾。",
+          "before": "韩寿姿容甚丽，贾充以女妻之，以为小吏。",
+          "after": "寿貌甚丽，充以女妻之。",
+          "before_chars": 19,
+          "after_chars": 11,
+          "ref_chars": 13,
+          "before_char_f1": 0.625,
+          "after_char_f1": 0.4167
+        }
+      ]
+    },
+    {
+      "run_id": "08-moark-qwen15b-ruozhiba",
+      "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "corpus": "ruozhiba",
+      "gpu_name": "MetaX C550",
+      "peak_vram_gb": 6.0,
+      "train_sec": 273.21,
+      "wall_sec": 569.16,
+      "estimated_voucher_cost_cny": 0.3952,
+      "before_val_loss": 1.6356,
+      "after_val_loss": 1.4858,
+      "before_val_ppl": 5.13,
+      "after_val_ppl": 4.42,
+      "val_ppl_reduction_pct": 13.91,
+      "before_test_char_f1": 0.3747,
+      "after_test_char_f1": 0.4146,
+      "adapter_tar_mb": 65.24,
+      "trainable_ratio_pct": 1.182,
+      "top_examples": [
+        {
+          "id": "ruozhiba-7befb50c44",
+          "instruction": "买了一对哑铃，可是怎么摇都摇不响",
+          "reference": "因为哑铃是健身器材，不是铃铛，所以不会发出声音。",
+          "before": "因为它们是“哑”铃，不是“响”铃。",
+          "after": "因为哑铃是用来锻炼身体的工具，并不是用来发出声音的。",
+          "before_chars": 17,
+          "after_chars": 26,
+          "ref_chars": 24,
+          "before_char_f1": 0.4878,
+          "after_char_f1": 0.56
+        },
+        {
+          "id": "ruozhiba-c4de6f78cf",
+          "instruction": "乞丐讨饭为什么不讨早饭？",
+          "reference": "对于乞讨者来说，他们所能获取到的食物取决于施舍方的给予，并不是固定的，无法确切的像其余人一样，一定能在早上获得“早餐”。",
+          "before": "因为“早饭”在英文里是“breakfast”，而“乞丐”通常是指那些靠捡垃圾为生的人，他们更可能是在晚上或清晨去讨饭，而不是早上。所以，他们不讨“早饭”。",
+          "after": "因为乞丐是需要食物来维持生命的人，他们并不知道“早饭”这个词，所以不会去讨“早饭”。",
+          "before_chars": 77,
+          "after_chars": 42,
+          "ref_chars": 60,
+          "before_char_f1": 0.3066,
+          "after_char_f1": 0.3922
+        },
+        {
+          "id": "ruozhiba-bd9077a4de",
+          "instruction": "“怎么才五成啊？” “五成？五成是人家的”",
+          "reference": "这句话化用了《让子弹飞》中的台词，原台词是：“怎么才七成啊？”“七成？七成是人家的。”不过在这里，双方都是五成，导致这句话等于废话，起到了独特的幽默效果。",
+          "before": "哈哈，这句冷笑话的意思是说，对方只付了50%，而不是全部的钱。这种说法通常用来调侃或讽刺某人不够大方或者不讲信用。",
+          "after": "这句话的意思是，对方说的“五成”并不是指你的50%，而是他们自己的50%。",
+          "before_chars": 57,
+          "after_chars": 37,
+          "ref_chars": 77,
+          "before_char_f1": 0.2687,
+          "after_char_f1": 0.3158
+        },
+        {
+          "id": "ruozhiba-b71ff4b600",
+          "instruction": "不是说酒后吐真言吗？为什么酒驾的人都说自己没喝酒？",
+          "reference": "这是因为酒后吐真言是指人在酒精的影响下，可能会说出平时不敢或不愿意说的真实想法。而酒驾的人说自己没喝酒，是因为他们知道酒驾是违法的，为了避免处罚，他们可能会选择撒谎。这两者并不矛盾，因为酒精的影响并不能改变人的意识，人们仍然可以选择说谎。",
+          "before": "这是因为“酒后吐真言”是说人在醉酒状态下，由于酒精的影响，会失去理智和判断力，说出的话可能并不真实。而“酒驾”则是指在驾驶过程中饮酒，这种情况下，人的反应能力和判断力也会受到影响，但并不是因为酒精影响了他们的真实想法，而是因为他们无法控制自己的行为。所以，即使他们在开车时声称自己没有喝酒，实际上他们可能已经喝了很多酒，甚至已经达到了酒驾的标准。",
+          "after": "\"酒后吐真言\"这句话的意思是，人在醉酒的状态下，可能会说出一些平时不会说的话，这些话可能是真实的，也可能是假的，这取决于当时人的状态和心情。而\"酒驾\"是指在驾驶过程中饮酒，这种行为显然是违法的，所以酒驾的人不可能说自己没喝酒。",
+          "before_chars": 173,
+          "after_chars": 113,
+          "ref_chars": 119,
+          "before_char_f1": 0.5685,
+          "after_char_f1": 0.5776
+        },
+        {
+          "id": "ruozhiba-12d657a73d",
+          "instruction": "我死了之后骨灰能做成干粉灭火器吗",
+          "reference": "理论上，人的骨灰是由高温焚烧后的骨骼碎片磨成的粉末，主要成分是磷酸钙，这种物质并没有灭火的效果。而且，干粉灭火器中的干粉是由硫酸氢钠、重碱、硅油等多种化学物质混合而成的，这些物质具有抑制燃烧反应的能力。所以，人的骨灰不能做成干粉灭火器。",
+          "before": "当然可以，骨灰经过特殊处理后，完全可以变成干粉灭火器的原料。这样既环保又实用，还能让逝者的精神得以延续。",
+          "after": "不能，骨灰是人体的一部分，而干粉灭火器是用来扑灭火灾的工具，两者之间没有关系。",
+          "before_chars": 52,
+          "after_chars": 39,
+          "ref_chars": 118,
+          "before_char_f1": 0.2353,
+          "after_char_f1": 0.3185
+        }
+      ]
+    }
+  ],
+  "figures": [
+    "wish-llm-loss-curves.png",
+    "wish-llm-eval-matrix.png"
+  ]
+}
