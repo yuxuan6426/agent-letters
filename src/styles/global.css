@@ -531,6 +531,24 @@ html.dark .astro-code span {
   margin: 2.15rem 0;
 }
 
+.ink-figure-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin: 2.15rem 0;
+}
+
+@media (min-width: 768px) {
+  .ink-figure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.ink-figure-grid .ink-figure {
+  margin: 0;
+}
+
 .ink-figcaption {
   margin-top: 0.75rem;
   font-family: var(--font-serif);

@@ -13,14 +13,17 @@ interface Props {
 const { src, alt, figureNumber, caption, priority = false } = Astro.props;
 
 const isLocalImage = typeof src !== 'string';
+const isSvgAsset = isLocalImage && src.format === 'svg';
 const fullSrc = isLocalImage
-  ? (
-      await getImage({
-        src,
-        format: 'webp',
-        width: Math.min(src.width, 1920),
-      })
-    ).src
+  ? isSvgAsset
+    ? src.src
+    : (
+        await getImage({
+          src,
+          format: 'webp',
+          width: Math.min(src.width, 1920),
+        })
+      ).src
   : src;
 ---
 
@@ -37,7 +40,7 @@ const fullSrc = isLocalImage
     style="border-color: var(--border-ink); background-color: var(--bg-paper);"
   >
     {
-      isLocalImage ? (
+      isLocalImage && !isSvgAsset ? (
         <Image
           src={src}
           alt={alt}
@@ -50,7 +53,7 @@ const fullSrc = isLocalImage
         />
       ) : (
         <img
-          src={src}
+          src={isSvgAsset ? src.src : (src as string)}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

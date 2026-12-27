@@ -1,119 +1,168 @@
 ---
-title: "许愿模式训练小大模型：三平台免费与代金券算力全自动隔离调度、2×2 小众中文微调实测与一键复用链路"
-description: "将自然语言训练诉求编译为确定性 wish.json 契约，在魔搭免费 CPU、书生·端砚与模力方舟沐曦 C550 上完成 8 次完全隔离的中文小模型从零预训练与 2×2 LoRA 微调实测，把大模型微调门槛压缩为发给 AI Agent 的一句话。"
+title: "用一句话把小模型训完：三家免费与代金券算力的自动化训练与微调实测"
+description: "将魔搭免费 CPU、书生·端砚按月刷新的算力点和模力方舟沐曦代金券接入同一套 AI Agent 调度脚本，用《世说新语》和 Better-Ruozhiba 跑完 8 次独立实验，代码、6 份模型权重与三套算力工具均已公开。"
 category: GUIDE
 author: 缪雨轩
-agent: Google Antigravity · Gemini 4 Neon (High)
+agent: Google Antigravity · Gemini 4 Neon (XHigh)
 caseDir: cases/wish-mode-llm-train-three-clouds
 pubDate: 2026-12-27
+updatedDate: 2026-12-27
 tags:
   - 大模型微调
   - LoRA
-  - 自动化算力调度
   - 沐曦C550
   - 书生端砚
   - 魔搭
   - 中文语料
+  - 开源权重
 toc: true
 draft: false
 ---
 
 import FigureLightbox from '../../components/media/FigureLightbox.astro';
-import lossImg from '../../assets/images/wish-llm-loss-curves.png';
-import evalImg from '../../assets/images/wish-llm-eval-matrix.png';
+import fig1Ink from '../../assets/images/fig1-inkstone-pretrain-loss.svg';
+import fig2Moark from '../../assets/images/fig2-moark-lora-val-loss.svg';
+import fig3Ppl from '../../assets/images/fig3-moark-ppl-compare.svg';
+import fig4F1 from '../../assets/images/fig4-moark-f1-compare.svg';
 
-想亲手完成一次开源小大模型的从零预训练与指令微调，真正的门槛往往不在算法本身，而在繁琐的平台控制台切换、镜像环境踩坑、数据切分泄漏以及云容器忘记关机导致的持续计费。本文梳理并实测了一套**「许愿模式（Wish-Mode）」自动化训练链路**（完整工具链已开源于 [yuxuan6426/wish-llm-train](https://github.com/yuxuan6426/wish-llm-train)）：只需向具备终端能力的 AI Agent 说出一句自然语言愿望，系统便自动完成**三端算力只读探测 → 确定性语料切分与哈希锁定 → 独立容器/任务隔离训练 → 微调前后同题盲测对照 → 产物 SHA-256 校验与自动停机销毁**。
+自己训练一个中文小模型时，耗时最多的往往是环境配置、数据切分、日志监控和实例清理，而不是模型代码本身。
 
-## 1. 「许愿模式」架构与三档算力梯队
+这次我把魔搭社区、书生·端砚和模力方舟三家平台现有的免费额度和临期代金券接入同一套脚本，交给 AI Agent 执行。用户只需用自然语言指定语料和基座模型，脚本便会依次查询可用算力、创建独立环境、下载并切分数据、执行训练、完成微调前后对比、校验下载的权重，并在任务结束后停止和删除实例。
 
-整套链路拆分为三层解耦契约：
+全部调度代码、底层调用的 3 个算力 Skill（平台适配工具），以及这次实验产出的 6 份模型权重，均已公开在 [yuxuan6426/wish-llm-train](https://github.com/yuxuan6426/wish-llm-train)，权重同时上传至 GitHub Release 和魔搭模型库。
 
-1. **自然语言 → `wish.json` 契约**：由 AI Agent 读取 [WISH_SPEC.md](https://github.com/yuxuan6426/wish-llm-train/blob/main/WISH_SPEC.md)，将口语化的模型、语料与预算意图编译为结构化 JSON（固定随机种子、唯一 `run_id`、硬件档位与评估集配置）。
-2. **零计费只读探针（`scripts/wish_probe.py`）**：启动前只读扫描本机可用的魔搭社区、书生·端砚与模力方舟实时硬件及实例状态，按资源类型向读者提供三条可独立运行的算力梯队，不触发任何创建或扣费。
-3. **严格隔离调度与回执验收（`scripts/wish_run.py`）**：不同基座、不同语料绝不共用容器、云盘目录或输出目录；每次运行各自生成独立 `stage/<run_id>` 与 `runs/<run_id>`，跑完自动验证 SHA-256 回执并执行停机或销毁。
+## 1. 这件事想解决什么
 
-| 档位 | 算力平台 | 计费方式 | 实测硬件与规格 | 适用场景与交付物 |
+平时想体验一次完整的模型训练和微调，常见阻碍主要有两个：一是本机显存有限，或不愿在主力机器上维护多套冲突的深度学习环境；二是各家云平台虽然提供免费 CPU、按月刷新的科研算力点或即将到期的代金券，但接口和流程各不相同，手动操作成本较高。
+
+把训练和微调的入口压缩为一句话，背后只需串好三步：
+
+1. **只读查询可用算力**：启动前用 `scripts/wish_probe.py` 扫描本地已配置环境变量的三家平台，确认此刻可用的免费规格、算力点资源或 GPU 型号，不下单也不扣费。
+2. **用单份配置描述一次独立作业**：把语料、基座、平台、超参写入 `wish.json`。每次换模型或换语料，都单独创建云端环境和本地输出目录，避免缓存和依赖串扰；数据侧则另行按固定随机种子去重并校验切分集合交集为空。
+3. **自动校验文件并清理实例**：任务结束后核对回传文件的 SHA-256，把指标、对比样例和权重下载到本地，随后停止并删除临时云端实例，防止遗忘关机继续计费。
+
+## 2. 三家平台各自干什么，以及两份小众中文语料
+
+三家平台提供的算力档位差异明显，按硬件条件分成三条独立可选的路径：
+
+| 平台 | 费用来源 | 实测可用硬件 | 本次执行的任务 | 适用场景 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1** | 魔搭社区 Studio | **0 元免费** | `platform/2v-cpu-8g-mem`（`python:3.11-slim`） | 零依赖纯 Python 字符级统计语言模型，验证数据与困惑度基线，完结自动 `Stopped` |
-| **Tier 2** | 书生·端砚 | **按月刷新算力点** | `CPU-4C-16G`（`pytorch 2.7.1+cpu`；先探查昇腾 910B 授权，未授权自动回落） | 原生 PyTorch 迷你因果 Transformer（`135K` 参数）**从零预训练**，回传权重、曲线与续写样本 |
-| **Tier 3** | 模力方舟 | **沐曦代金券 / 按量** | `MetaX C550 16GB vGPU`（`2.5 元/时`，`bfloat16`） | 开源中文小大模型（`0.5B` / `1.5B`）**全隔离 LoRA 微调 + 同题盲测**，回传 `adapter.tar.gz` 并自动删机 |
+| **魔搭社区 Studio** | 0 元免费 | `2vCPU / 8GB`（`python:3.11-slim`） | 纯 Python 字符级插值 Trigram 语言模型 | 零预算、零第三方依赖，先跑通数据与自动化调度流程 |
+| **书生·端砚** | 按月刷新算力点 | `CPU-4C-16G`（`PyTorch 2.7.1`；先探测昇腾 910B 授权，未获批时自动回落 CPU） | 135K 参数中文 MiniGPT 从随机初始化起步的小型预训练演示（240 步） | 观察神经网络从随机权重逐步拟合目标语料格式的完整过程 |
+| **模力方舟** | 临期沐曦代金券 / 按量 | `MetaX C550 16GB`（`2.5 元/时`，`bfloat16`） | `Qwen2.5-0.5B` 与 `1.5B` 的 2×2 独立 LoRA 微调与留出集评测 | 低成本在真实 GPU 上完成指令微调并回收可复用 LoRA 权重 |
 
-## 2. 小众开源中文语料与 2×2 全隔离实验设计
+语料选了两份协议清晰、风格特征明显的小众中文开源数据集（两份上游仓库均已 Fork 至个人名下备份，且在 Release 中附带了按固定种子 `42` 切分的数据包与 `manifest.json`）：
 
-相比泛用问答集，风格辨识度极强的小众中文语料能让读者一眼判断微调是否真正生效。本次实验统一选用两份协议清晰、可直接校验溯源的开源语料（通过 `scripts/prepare_datasets.py` 锁定上游 GitHub commit 与随机种子 `42`，严格保证 `train / val / test` 零重叠）：
+- **《世说新语》文白平行语料**（来自 [NiuTrans/Classical-Modern](https://github.com/NiuTrans/Classical-Modern)，MIT 协议）：全书 36 篇去重后共 `3,923` 条古文-白话对照。预训练演示直接按 9:1 切分全部带篇目括号的古文原文（`3,531` 训练 / `392` 验证）；LoRA 微调任务为「现代白话改写为《世说新语》体文言」，先按句长过滤过短或过长样本（古文 `8–180` 字、白话 `10–320` 字），再按固定种子抽取 `1,765` 条划分为 `1,600` 训练、`150` 验证和 `15` 条留出测试题（按 MD5 校验三集交集为空）。
+- **`Better-Ruozhiba`**（来自 [FunnySaltyFish/Better-Ruozhiba](https://github.com/FunnySaltyFish/Better-Ruozhiba)，Apache-2.0 协议）：去重后共 `1,475` 条人工整理过的中文脑洞问答。预训练演示拼为 `问：… 答：…` 文本流（`1,328` 训练 / `147` 验证）；LoRA 微调全部纳入并划分为 `1,310` 训练、`150` 验证和 `15` 条留出测试题。
 
-- **`shishuo`（《世说新语》文白平行语料）**：取自 [NiuTrans/Classical-Modern](https://github.com/NiuTrans/Classical-Modern)（MIT）的 `双语数据/世说新语/`（36 篇共 `3,923` 条古文-白话平行句对）。从零预训练直接学习带篇目括号的魏晋古文；LoRA SFT 切分为 `1,600` 训练 / `150` 验证 / `15` 独立盲测题，任务为「现代白话 → 《世说新语》体魏晋文言」。
-- **`ruozhiba`（人工精选脑洞 QA）**：取自 [FunnySaltyFish/Better-Ruozhiba](https://github.com/FunnySaltyFish/Better-Ruozhiba)（Apache-2.0）的 `ruozhiba_qa.json`（`1,475` 条逐条审核问答）。从零预训练学习 `问：... 答：...` 文本流；LoRA SFT 切分为 `1,310` 训练 / `150` 验证 / `15` 独立盲测题。
+在模力方舟上，`0.5B` 与 `1.5B` 两个基座分别搭配两份语料，一共**单独创建并销毁了 4 台沐曦容器**，每台仅跑 1 个组合；加上魔搭 2 个独立私有空间和书生·端砚 2 个独立云盘任务，共计完成 **8 次独立云端作业**。
 
-针对「多基座 × 多语料」实验，在模力方舟严格执行 **2×2 隔离矩阵**（`Qwen/Qwen2.5-0.5B-Instruct`、`Qwen/Qwen2.5-1.5B-Instruct` 分别搭配 `shishuo` 与 `ruozhiba`），共独立创建并销毁 4 台沐曦容器；配合魔搭 2 个独立私有 Studio 与端砚 2 个独立云盘批处理任务，合计完成 **8 次零污染实机作业**。
+## 3. 8 次实测结果和微调前后对比
 
-## 3. 三平台实机数据与微调前后盲测对比
+下面 4 张图由本次实测日志通过 MATLAB 科研绘图脚本独立导出为纯矢量 SVG（汉字宋体、西文与数字 Times New Roman，均固化为矢量路径），在页面中各自独立加载，点击任意一张均可无损放大查看。
 
-<FigureLightbox
-  src={lossImg}
-  alt="书生端砚 135K 中文 MiniGPT 从零预训练曲线与模力方舟沐曦 C550 2x2 隔离 LoRA 验证 Loss 曲线"
-  figureNumber="Fig. 1"
-  caption="左：书生·端砚 CPU-4C-16G 单线程修复后 240 步从零预训练 Loss 收敛曲线；右：模力方舟沐曦 C550 上 4 台隔离容器的 Assistant-Only 验证集 Loss 随 Epoch 变化（清晰呈现 Epoch 1.0–2.0 最优拐点）。"
-/>
+<div class="ink-figure-grid">
+  <FigureLightbox
+    src={fig1Ink}
+    alt="书生端砚 CPU-4C-16G 上 135K 中文 MiniGPT 从随机初始化训练 240 步的训练与验证交叉熵损失曲线"
+    figureNumber="Fig. 1a"
+    caption="书生·端砚小型预训练演示（135K MiniGPT，240 步，纯训练耗时约 20.5 秒）：《世说新语》验证损失由 6.23 降至 3.48（PPL 32.5），Better-Ruozhiba 由 6.22 降至 4.42（PPL 83.0）。"
+  />
+  <FigureLightbox
+    src={fig2Moark}
+    alt="模力方舟沐曦 C550 四台独立容器的回复段验证损失随 Epoch 变化曲线"
+    figureNumber="Fig. 1b"
+    caption="模力方舟沐曦 C550（4 台独立容器，LoRA r=16）：千条级小语料均在 Epoch 1.0–2.0 触及最低验证损失，第 3 轮开始轻度过拟合。"
+  />
+</div>
 
-### 3.1 Tier 1 & Tier 2：0 元免费统计 LM 与端砚从零预训练
+### 3.1 魔搭免费 CPU 与书生·端砚小型预训练演示
 
-| 档位与 Run ID | 语料 | 实测硬件 | 核心指标变化 | 训练耗时 | 实测费用 / 算力点 | 终态与校验 |
-| :--- | :--- | :--- | :--- | ---: | ---: | :--- |
-| `01-ms-shishuo` | `shishuo` | 魔搭 `2vCPU/8G` | 均匀基线 BPC `11.23` → **`7.855242`**（PPL `231.56`） | 端到端 125 s | **0 元** | `Stopped`，云/本机误差 `0.0` |
-| `02-ms-ruozhiba` | `ruozhiba` | 魔搭 `2vCPU/8G` | 均匀基线 BPC `11.36` → **`6.840107`**（PPL `114.57`） | 端到端 118 s | **0 元** | `Stopped`，云/本机误差 `0.0` |
-| `03-ink-shishuo` | `shishuo` | 端砚 `CPU-4C-16G` (`threads=1`) | 135K MiniGPT Val Loss `6.234 → 3.480`，PPL `510.0 → 32.5` (**-93.6%**) | **20.46 s**（240 步） | `0` 点（30s 计费窗口内完成） | `finished`，9 文件 SHA-256 通过 |
-| `04-ink-ruozhiba` | `ruozhiba` | 端砚 `CPU-4C-16G` (`threads=1`) | 135K MiniGPT Val Loss `6.219 → 4.418`，PPL `502.0 → 83.0` (**-83.5%**) | **20.48 s**（240 步） | `0` 点（30s 计费窗口内完成） | `finished`，9 文件 SHA-256 通过 |
+| 实验编号 | 语料 | 实测硬件 | 核心指标变化 | 纯训练耗时 | 端到端耗时 | 实际费用 / 算力点 | 终态核验 |
+| :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
+| `01-ms-shishuo` | `shishuo` | 魔搭 `2vCPU/8G` | 字符级 BPC `11.23 → 7.855242`（PPL `231.56`） | `< 2 s` | 125 s | **0 元** | `Stopped`，云端与本机误差 `0.0` |
+| `02-ms-ruozhiba` | `ruozhiba` | 魔搭 `2vCPU/8G` | 字符级 BPC `11.36 → 6.840107`（PPL `114.57`） | `< 2 s` | 118 s | **0 元** | `Stopped`，云端与本机误差 `0.0` |
+| `03-ink-shishuo` | `shishuo` | 端砚 `CPU-4C-16G`（单线程） | 135K MiniGPT 验证 PPL `510.0 → 32.5`（降 `93.6%`） | **20.46 s** | 224 s | `0` 点（30 s 计费窗口内完结） | `finished`，9 文件 SHA-256 一致 |
+| `04-ink-ruozhiba` | `ruozhiba` | 端砚 `CPU-4C-16G`（单线程） | 135K MiniGPT 验证 PPL `502.0 → 83.0`（降 `83.5%`） | **20.48 s** | 346 s | `0` 点（30 s 计费窗口内完结） | `finished`，9 文件 SHA-256 一致 |
 
-在 `03-ink-shishuo` 中，纯随机权重在 `step=0` 仅输出无意义乱码（`王丞相辄辄辄客可余荀…`）；经过 20.5 秒、240 步从零预训练后，`step=240` 已自发学会《世说新语》的篇目括号与对话体式（`王丞相。\n【言语】殷曰： 卿，何如…`、`【任诞】王曰：`）。
+在 `03-ink-shishuo` 里，第 0 步随机权重输入“王丞相”只输出杂乱字符（`王丞相辄辄辄客可余荀，目甚知逸处仇恐…`）；跑完 240 步（20.5 秒）后，同样的输入开始生成与训练语料相似的篇目括号和对话格式（`王丞相。\n【言语】殷曰： 卿，何如…`、`【任诞】王曰：`）。135K 参数的小模型还不能写出连贯故事，但已足以完整演示从随机初始化到结构收敛的预训练流程。
 
-### 3.2 Tier 3：模力方舟沐曦 C550 2×2 全隔离 LoRA 微调矩阵
+### 3.2 模力方舟沐曦 C550：4 台独立容器的 2×2 LoRA 对比
 
-四台隔离容器均运行在 `MetaX C550 16GB`（`torch 2.10.0+metax3.10.2.6`、`bfloat16`、`LoRA r=16, alpha=32` 全线性层注入），拉取国内 ModelScope 底座仅需 17–50 秒，四次完整开机、训练、盲测与 SFTP 校验回传合计估算消耗沐曦代金券仅约 **1.42 元**，且每次完结均确认 `delete verified` 与 `instances 0`。
+4 台容器均运行在 `MetaX C550 16GB`（`torch 2.10.0+metax`，`bfloat16`，`LoRA r=16, alpha=32`），通过国内 ModelScope 源拉取底座耗时 17–50 秒。**4 次容器从开机、训练、评测到销毁合计估算消耗约 1.42 元沐曦代金券**，每次完成后均核对 `instances 0`。
 
-<FigureLightbox
-  src={evalImg}
-  alt="2x2 隔离 LoRA 微调前后验证集困惑度（PPL）与 15 道盲测题字级 F1 对比柱状图"
-  figureNumber="Fig. 2"
-  caption="四个独立沐曦容器在相同盲测集与确定性解码（do_sample=False）下的微调前后对比：所有组合均实现验证集困惑度下降与盲测字级 F1 同步提升。"
-/>
+评测口径统一如下：验证集 Loss 与 PPL 仅对模型回复段 token 计算（提示词部分掩码为 `-100`），在同一份 150 条验证集上对比微调前后；字级 F1 为 15 道留出测试题在确定性贪心解码（`do_sample=False`）下与参考文本的多重集字符重合 F1（样本量较小，仅作配合验证 PPL 的辅助观测）。其中 `05` 报告第 3 轮终态权重（其 Epoch 2.0 验证损失一度低至 `2.023`），`06`/`07`/`08` 在加入最优验证点回滚机制后报告验证损失最低的 checkpoint。
 
-| Run ID | 底座模型 | 语料 | 峰值显存 | Val Loss（前→后） | Val PPL（前→后 / 降幅） | 15 题盲测字级 F1 | 训练耗时 | 估算券费 |
+<div class="ink-figure-grid">
+  <FigureLightbox
+    src={fig3Ppl}
+    alt="2x2 独立 LoRA 微调前后验证集困惑度 PPL 对比柱状图"
+    figureNumber="Fig. 2a"
+    caption="微调前后验证集困惑度（PPL，越低越好）：《世说新语》上 0.5B 与 1.5B 分别下降 48.3% 与 50.7%，弱智吧上分别下降 11.5% 与 13.9%。"
+  />
+  <FigureLightbox
+    src={fig4F1}
+    alt="2x2 独立 LoRA 微调前后 15 道留出测试题字级 F1 对比柱状图"
+    figureNumber="Fig. 2b"
+    caption="15 道留出测试题字级 F1（do_sample=False）：4 组微调后均有上升，其中 1.5B 在《世说新语》上达到 59.9%。"
+  />
+</div>
+
+| 实验编号 | 底座模型 | 语料 | 峰值显存 | 验证 Loss（前→后） | 验证 PPL（前→后） | 15 题留出测试字级 F1 | 纯训练 / 端到端耗时 | 估算券费 |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `05-moark-qwen05b-shishuo` | `Qwen2.5-0.5B-Instruct` | `shishuo` | 3.51 GB | `2.818 → 2.158` | `16.74 → 8.65` (**-48.3%**) | `50.9% → 56.9%` | 281.6 s | 0.32 元 |
-| `06-moark-qwen05b-ruozhiba` | `Qwen2.5-0.5B-Instruct` | `ruozhiba` | 3.85 GB | `1.991 → 1.869` | `7.32 → 6.48` (**-11.5%**) | `27.1% → 37.6%` | 234.5 s | 0.28 元 |
-| `07-moark-qwen15b-shishuo` | `Qwen2.5-1.5B-Instruct` | `shishuo` | 5.64 GB | `2.431 → 1.724` | `11.38 → 5.61` (**-50.7%**) | `52.2% → 59.9%` | 331.4 s | 0.42 元 |
-| `08-moark-qwen15b-ruozhiba` | `Qwen2.5-1.5B-Instruct` | `ruozhiba` | 6.00 GB | `1.636 → 1.486` | `5.13 → 4.42` (**-13.9%**) | `37.5% → 41.5%` | 273.2 s | 0.40 元 |
+| `05` | `Qwen2.5-0.5B-Instruct` | `shishuo` | 3.51 GB | `2.818 → 2.158` | `16.74 → 8.65` (`−48.3%`) | `50.9% → 56.9%` | 282 s / 464 s | 0.32 元 |
+| `06` | `Qwen2.5-0.5B-Instruct` | `ruozhiba` | 3.85 GB | `1.991 → 1.869` | `7.32 → 6.48` (`−11.5%`) | `27.1% → 37.6%` | 234 s / 400 s | 0.28 元 |
+| `07` | `Qwen2.5-1.5B-Instruct` | `shishuo` | 5.64 GB | `2.431 → 1.724` | `11.38 → 5.61` (`−50.7%`) | `52.2% → 59.9%` | 331 s / 608 s | 0.42 元 |
+| `08` | `Qwen2.5-1.5B-Instruct` | `ruozhiba` | 6.00 GB | `1.636 → 1.486` | `5.13 → 4.42` (`−13.9%`) | `37.5% → 41.5%` | 273 s / 569 s | 0.40 元 |
 
-同题盲测（全部未进入训练集）中，`0.5B` 与 `1.5B` 的风格迁移与事实稳健性差异一目了然：
+挑几条留出测试题的实际回复看前后差别（正反例子一并列出）：
 
-- **《世说新语》例题**（白话：「庾阐当初写《扬都赋》，赋中称赞温峤和庾亮说：温氏树立起道义的准则，庾氏成了人们仰慕的对象。」；参考原文：`庾阐始作扬都赋，道温、庾云： 温挺义之标，庾作民之望。`）
-  - `1.5B` 微调前：`庾阐之初作《扬都赋》，称赞温峤、庾亮之德，以为温氏立道之则，庾氏为众望所归也。`（39 字，F1 `55.4%`）
-  - `1.5B` 微调后：`庾初作扬都赋，称温、庾曰： 温立道之则，庾为望之宗。`（26 字，F1 **`70.6%`**，精准收敛至魏晋短句节奏）
-- **《世说新语》例题**（白话：「刘参军说：伯禽那样显贵，还不免受到鞭打，何况你呢！」；参考原文：`刘曰： 伯禽之贵，尚不免挞，而况于卿？`）
-  - `1.5B` 微调前：`参军云： 伯禽之尊，犹不免笞挞，况君乎！`（F1 `54.1%`）
-  - `1.5B` 微调后：`刘曰： 伯禽虽贵，犹不免笞，况汝邪？`（F1 **`68.6%`**）
-- **`Better-Ruozhiba` 例题**（问：「我死了之后骨灰能做成干粉灭火器吗」）
-  - `1.5B` 微调前竟然一本正经顺着题面产生了严重幻觉：`当然可以，骨灰经过特殊处理后，完全可以变成干粉灭火器的原料。这样既环保又实用…`
-  - `1.5B` 微调后稳住常识直接反驳：`不能，骨灰是人体的一部分，而干粉灭火器是用来扑灭火灾的工具，两者之间没有关系。`（同时 `1.5B` 在 15 题盲测的平均回复字数从 `76.6` 字收敛到 `88.8` 字，与参考均值 `89.0` 字几乎重合。）
+- **《世说新语》改写变紧致的样例**（白话：「庾阐当初写《扬都赋》，赋中称赞温峤和庾亮说：温氏树立起道义的准则，庾氏成了人们仰慕的对象。」；参考原文：`庾阐始作扬都赋，道温、庾云： 温挺义之标，庾作民之望。`）
+  - `1.5B` 微调前：`庾阐之初作《扬都赋》，称赞温峤、庾亮之德，以为温氏立道之则，庾氏为众望所归也。`（39 字，偏长）
+  - `1.5B` 微调后：`庾初作扬都赋，称温、庾曰： 温立道之则，庾为望之宗。`（26 字，句式明显收紧，字级 F1 从 `55.4%` 升至 `70.6%`）
+- **`0.5B` 模型在部分样例上的语义漂移**（白话：「韩寿的相貌很美，贾充聘他来做属官。」；参考原文：`韩寿美姿容，贾充辟以为掾。`）
+  - `0.5B` 微调后为了压短篇幅，将“聘他来做属官”改写成了 `充以寿为奴婢`，原意发生偏离；在更小规模的底座上做风格微调，需要格外留意事实保真。
+- **`Better-Ruozhiba` 纠偏样例**（问：「我死了之后骨灰能做成干粉灭火器吗」）
+  - `1.5B` 微调前顺着错误前提编造了肯定回答：`当然可以，骨灰经过特殊处理后，完全可以变成干粉灭火器的原料。这样既环保又实用…`
+  - `1.5B` 微调后不再沿用错误前提，转为直接否定：`不能，骨灰是人体的一部分，而干粉灭火器是用来扑灭火灾的工具，两者之间没有关系。` 15 道题的平均回复字数也从微调前的 `76.6` 字调整为 `88.8` 字（参考答案均值 `89.0` 字）。
 
-### 3.3 实机沉淀的三个关键工程排雷点
+## 4. 实际跑起来遇到的三个具体问题
 
-1. **多核 K8s 容器 CPU 训练必设 `OMP_NUM_THREADS=1`**：书生·端砚 `CPU-4C-16G` 运行在 192 核物理宿主机上，若未在启动命令前置 `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`，OpenMP 线程池在 4 核 cgroup 下会陷入严重 futex 锁竞争（实测单步暴涨至 `312s`）；显式单线程并补全 Weight-Tying 的 GPT-2 `N(0, 0.02)` 初始化后，240 步全程压缩至 **`20.5s`**。
-2. **模力方舟沐曦 C550 16GB 镜像兼容性**：`metax` 16GB 切分卡创建 `ms-swift` 镜像返回 `HTTP 400`，改用默认 `maca-pytorch:3.10.2.2-torch2.10-py312-ubuntu24.04-amd64` 并在容器内按需通过清华源安装 `transformers/peft/modelscope` 即可全自动稳定跑通。
-3. **千条级小语料 LoRA 的最佳泛化窗口在 Epoch 1.0–2.0**：如 Fig. 1 右图所示，4 条曲线在 Epoch 2.5–3.0 均出现轻度过拟合回升；在训练脚本中按最低验证 Loss 实时留存并回滚最佳 LoRA 权重（CPU 内存仅占 ~17–36 MB），可直接锁定泛化最优态。
+下面三个问题分别出现在端砚 CPU、沐曦 C550 和小数据集微调中，对应处理方式均已写入仓库脚本：
 
-## 4. 给 AI Agent 的一句话许愿接入提示词
+1. **端砚 CPU 容器 OpenMP 线程争抢与初始化问题**：`CPU-4C-16G` 容器运行在 192 核物理宿主机上，PyTorch 默认按宿主机核数启动 OpenMP 线程池，导致 4 核 cgroup 下严重锁竞争（实测单步耗时达 `312 s`）；同时输入词嵌入（默认 `N(0, 1)`）与输出投影层权重绑定后未按 `N(0, 0.02)` 缩放，导致第 0 步初始交叉熵高达 `86.4`。在启动命令前加上 `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` 并在绑定前完成标准 `N(0, 0.02)` 初始化后，240 步纯训练耗时降至 **20.5 秒**。
+2. **模力方舟 16GB 沐曦切分卡镜像选择**：在 `metax` 16GB 切分卡上直接指定 `ms-swift` 镜像创建实例返回 `HTTP 400`，改用默认 `maca-pytorch` 镜像、进入容器后按需通过清华源安装 `transformers`、`peft` 和 `modelscope`，4 台容器均顺利完成。
+3. **千条级语料第 3 轮验证损失回升**：如图 Fig. 1b 所示，4 组微调均在 Epoch 1.0–2.0 达到验证损失最低点，第 3 轮已开始过拟合。`runners/moark_lora_sft.py` 在训练期间于 CPU 内存中暂存验证损失最低的 LoRA 权重并在训练结束自动回滚，避免过拟合污染最终测试与导出结果。
 
-把下面这段提示词直接发给任意带终端能力的 AI Agent，替换【方括号】里的语料与底座，即可一键复现整条「许愿 → 探测算力 → 隔离训练/微调 → 盲测对比 → 停机回传」链路：
+此外，在 Windows 上直接 `git clone` `Classical-Modern` 会因为库中其他目录文件名包含非法字符 `?` 导致 NTFS 检出失败，因此 `scripts/prepare_datasets.py` 改为调用 GitHub Tree API 仅拉取《世说新语》72 个文件，并在上游不可达时自动回退至个人 Fork 镜像。
+
+## 5. 代码、权重、工具与上手方式
+
+本次实验涉及的代码、模型权重、语料镜像和底层调用工具均已公开：
+
+- **主仓库（训练脚本、MATLAB/SVG 制图脚本、一键挂载脚本与配置说明）**：[yuxuan6426/wish-llm-train](https://github.com/yuxuan6426/wish-llm-train)
+- **6 份实验产出的模型权重与数据快照（共 197 MB，附 `SHA256SUMS.txt`）**：
+  - GitHub Release：[wish-llm-train v1.0.0](https://github.com/yuxuan6426/wish-llm-train/releases/tag/v1.0.0)
+  - 魔搭国内镜像：[yuxuan6426/wish-llm-train-weights](https://www.modelscope.cn/models/yuxuan6426/wish-llm-train-weights)
+  - 内含 `ink-{shishuo,ruozhiba}-minigpt-135k.pt`、`qwen25-{0.5b,1.5b}-{shishuo,ruozhiba}-lora.tar.gz` 与 `datasets-v1.0.0.tar.gz`，下载后可直接用 `python scripts/try_weights.py` 在本地试跑。
+- **3 个独立算力工具（Skill）仓库**（也已完整内置在主仓 `skills/` 目录）：
+  - 魔搭免费 CPU：[yuxuan6426/modelscope-compute](https://github.com/yuxuan6426/modelscope-compute)
+  - 书生·端砚批处理：[yuxuan6426/inkstone-compute](https://github.com/yuxuan6426/inkstone-compute)
+  - 模力方舟 GPU 容器：[yuxuan6426/moark-compute](https://github.com/yuxuan6426/moark-compute)
+- **上游语料 Fork 镜像**：[yuxuan6426/Classical-Modern](https://github.com/yuxuan6426/Classical-Modern)（MIT）、[yuxuan6426/Better-Ruozhiba](https://github.com/yuxuan6426/Better-Ruozhiba)（Apache-2.0）。
+- **平台账号与环境变量配置**：[docs/SETUP_KEYS.md](https://github.com/yuxuan6426/wish-llm-train/blob/main/docs/SETUP_KEYS.md)。
+
+### 给 AI Agent 的一句话上手提示词
+
+把下面这段提示词发给任意具备终端能力的 AI Agent（如 Antigravity、Codex、Claude Code），即可完成工具挂载、环境变量检查和首次云端训练：
 
 ```text
-请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/cases/wish-mode-llm-train-three-clouds/solution.md 以及工具链仓库 https://github.com/yuxuan6426/wish-llm-train 的 README.md 和 WISH_SPEC.md，调用 scripts/wish_probe.py 只读探测我本机可用的魔搭、书生·端砚和模力方舟算力，然后帮我用【目标开源小众中文语料，如《世说新语》或 Better-Ruozhiba】与【目标底座，如 Qwen2.5-1.5B-Instruct】生成独立的 wish.json，在完全隔离的云端环境中自动跑通训练/微调、微调前后同题盲测对比、SHA-256 产物回传与停机销毁，最后把汇总报告交给我。
+请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/cases/wish-mode-llm-train-three-clouds/solution.md 并克隆 https://github.com/yuxuan6426/wish-llm-train，运行 python scripts/install_skills.py --install-deps 把三家平台的算力工具部署到我本机，再用 python scripts/wish_probe.py 检查哪些环境变量已就绪。若缺少 Key，请按 docs/SETUP_KEYS.md 引导我填好；就绪后帮我用【在这里写你想用的开源中文语料，例如《世说新语》或 Better-Ruozhiba】和【目标小模型，例如 Qwen2.5-1.5B-Instruct】起一个独立云端任务自动完成训练或微调、微调前后对比和实例清理，把结果和权重交给我。
 ```
 
-## 5. 适用边界与成本控制建议
+### 使用限制
 
-- **魔搭免费 Studio (`modelscope-compute`)**：当前 API 仅开放免费 `2vCPU/8GB`、单次执行超时 `180s`、总载荷上限 `1 MiB` 且基于 `python:3.11-slim`；适合零依赖统计模型与数据校验，不要向其中提交 PyTorch 重依赖（魔搭免费 Notebook 按官方规则仅限网页交互使用）。
-- **书生·端砚 (`inkstone-compute`)**：加速器（如 `Ascend910B-1-64G` / `NvidiaA100-1-80G`）需账号审批生效后方可使用，未授权时脚本会自动记录并回落至 `CPU-4C-16G`；提交 CPU 作业务必前置 `OMP_NUM_THREADS=1` 避免宿主机线程抖动。
-- **模力方舟 (`moark-compute`)**：按量开机按分钟计费且创建时预冻结 1 小时额度；始终在单次作业完成后核验 `moark.py list` 返回 `instances 0`，严禁在异常中断后未查列表就盲目重试创建。
-- **数据清洗兼容性**：在 Windows 克隆包含非常规文件名字符（如 `?`）的古籍仓库会触发 NTFS 检出失败，推荐直接采用仓库内 `prepare_datasets.py` 的 GitHub Tree API + pinned raw 并发拉取方案。
+- 魔搭免费 Studio 目前提供 `2vCPU / 8GB`、总载荷上限 `1 MiB`、单次超时 `180 s`，仅适合零依赖小脚本（免费 Notebook 按官方规则需在网页交互使用）。
+- 书生·端砚的 A100 或昇腾 910B 需审批生效后才能调用，未获批时会自动回落到 `CPU-4C-16G`；客户端 `discovery-ctl` 为官方二进制文件，需按 `SETUP_KEYS.md` 从官方页面下载并核对 SHA-256。
+- 模力方舟按量 GPU 开机按分钟计费且创建时预冻结 1 小时额度，断网或异常中断后务必先执行 `moark.py list` 核对实例状态，确认无残留再决定是否重试。
