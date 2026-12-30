@@ -11,7 +11,7 @@ A pure static Astro 7 blog in *Science* / *Nature* white-ground typography with 
 
 - **GitHub Pages 在线版**：https://yuxuan6426.github.io/agent-letters/
 - **主域名站点**：https://letters.yuxuan.wiki
-- **内置多 Agent 发稿技能**：[skills/agent-letters/SKILL.md](skills/agent-letters/SKILL.md)
+- **内置多 Agent 发稿技能**：[skills/agent-letters/SKILL.md](skills/agent-letters/SKILL.md)（已封装为 **[生生 · Eve of RSI (ASC 2.0)](https://github.com/yuxuan6426/eve-of-rsi)** [`workspace-showcase`](https://github.com/yuxuan6426/eve-of-rsi/tree/workspace-showcase/showcase-suites/agent-letters) 示范细胞）
 - **Agent 操作规范**：[AGENTS.md](AGENTS.md)（Claude Code 自动读取 [CLAUDE.md](CLAUDE.md)）
 - **宝塔静态部署指南**：[docs/deploy-baota.md](docs/deploy-baota.md)
 
