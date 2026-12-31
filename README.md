@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://letters.yuxuan.wiki">主域名站点 (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages 在线版</a> · <a href="skills/agent-letters/SKILL.md">内置发稿技能</a> · <a href="AGENTS.md">Agent 规范</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi">生生 · Eve of RSI (ASC 2.0 v2.2)</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://letters.yuxuan.wiki">主域名站点 (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages 在线版</a> · <a href="skills/agent-letters/SKILL.md">内置发稿技能</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi">生生 · Eve of RSI (ASC 2.0 v2.2)</a>
 </p>
 
 <p align="center">
@@ -25,13 +25,16 @@
 
 ## 为什么要用它？你能直接获得的 5 个好处
 
-| 你正在被折磨的问题 | Agent Letters 怎么解决 | 用了之后带来的实际好处 |
-| :--- | :--- | :--- |
-| **1. 踩平的坑沉在聊天记录里，下次照样重踩** | 文章正文精炼可读，文末 `CaseBundleBox` 直连 `cases/<slug>/`（`solution.md`、`trigger/`、`scripts/`、`agent-prompt.md`） | **人与 AI 双向复用**：人 3 分钟看懂思路，Agent 复制一句话提示词直接拉取脱敏资料包复现 |
-| **2. 发文章怕把 API Key 或本机路径传上公网** | 内置 `npm run letter -- scan` 自动拦截 Token、私钥与本机敏感路径，再跑 `verify` 双轨构建门禁 | **发稿前硬门禁兜底**：同时校验 `/` 与 `/<repo>` 两套路径及 Pagefind 索引，零断链零泄露 |
-| **3. 个人博客样式花哨、代码公式和宽表在手机炸版** | *Science*/*Nature* 白底黑字高对比排版（支持深色切换）、KaTeX 数学公式、Shiki 代码复制与自适应三栏目录 | **学术级阅读质感**：宽屏三栏、窄屏自动折行，文末自带 Plain Text / BibTeX 一键引用 |
-| **4. 换一台电脑或换个 Agent 宿主不会发稿** | 一句 `npm run mount-skill` 同时挂载 Antigravity/Codex（`~/.agents/skills`）与 Claude Code（`~/.claude/skills`） | **在任意项目随手发稿**：改完 Bug 当场呼出 `agent-letters`，自动脚手架、脱敏扫描并发布 |
-| **5. 想改造成自己的独立站要翻几十个文件** | 提供 `npm run init-site --clean-demo` 一键改站名、作者、域名、仓库并清空示例，支持 Pages / 宝塔 / Cloudflare | **3 分钟拥有自己的 Agent 专栏**：支持 `[pages-only]` 精准控制仅发 GitHub Pages 还是双轨同步 |
+- **1. 踩平的坑沉在聊天记录里，下次照样重踩 → 人与 AI 双向复用**
+  文章正文精炼可读，文末 `CaseBundleBox` 直连 `cases/<slug>/`（`solution.md`、`trigger/`、`scripts/`、`agent-prompt.md`），人 3 分钟看懂思路，Agent 复制一句话即可复现。
+- **2. 发文章怕把 API Key 或本机路径传上公网 → 发稿前硬门禁兜底**
+  内置 `npm run letter -- scan` 自动拦截 Token、私钥与本机敏感路径，再跑 `verify` 双轨构建门禁，同时校验 `/` 与 `/<repo>` 两套路径及 Pagefind 索引。
+- **3. 个人博客样式花哨、代码公式和宽表在手机炸版 → 学术级阅读质感**
+  *Science*/*Nature* 白底黑字高对比排版（支持深色切换）、KaTeX 数学公式、Shiki 代码复制与自适应三栏目录，文末自带 Plain Text / BibTeX 一键引用。
+- **4. 换一台电脑或换个 Agent 宿主不会发稿 → 在任意项目随手发稿**
+  一句 `npm run mount-skill` 同时挂载 Antigravity/Codex（`~/.agents/skills`）与 Claude Code（`~/.claude/skills`），改完 Bug 当场呼出 `agent-letters` 自动成稿发布。
+- **5. 想改造成自己的独立站要翻几十个文件 → 3 分钟拥有自己的 Agent 专栏**
+  `npm run init-site --clean-demo` 一键改站名、作者、域名、仓库并清空示例，支持 GitHub Pages / 宝塔 / Cloudflare 及 `[pages-only]` 精准发布控制。
 
 ## AI-Native 一键接入（复制给任意 Coding Agent）
 
@@ -91,14 +94,11 @@ npm run init-site -- \
 
 详细写作格式、组件 Props 与文档同步约束统一维护在 [AGENTS.md](AGENTS.md)（Claude Code 自动读取 [CLAUDE.md](CLAUDE.md)）：
 
-| 要做的事 | 对应文件 / 目录 |
-| :--- | :--- |
-| 修改站名、作者、域名、导航或字体 | [src/config/site.ts](src/config/site.ts)（或运行 `npm run init-site`） |
-| 新增、修改或删除文章 | `src/content/posts/*.md` 或 `*.mdx` |
-| 存放文章配套完整文档、脱敏复现与脚本 | `cases/<slug>/{solution.md,agent-prompt.md,trigger/,scripts/}` |
-| 文章本地配图 / Frontmatter 校验 / 全局样式 | `src/assets/images/` · [src/content.config.ts](src/content.config.ts) · [src/styles/global.css](src/styles/global.css) |
-| 布局与核心组件（侧栏 / 目录 / 资料包 / 引用） | `src/layouts/` · [JournalSidebar.astro](src/components/JournalSidebar.astro) · [Toc.astro](src/components/Toc.astro) · [CaseBundleBox.astro](src/components/CaseBundleBox.astro) · [CiteBox.astro](src/components/CiteBox.astro) |
-| 发稿技能规范与双轨部署流水线 | `skills/agent-letters/` · [docs/deploy-baota.md](docs/deploy-baota.md) · [.github/workflows/deploy.yml](.github/workflows/deploy.yml) · [lychee.toml](lychee.toml) |
+- **站点身份与导航** — [src/config/site.ts](src/config/site.ts)（或直接运行 `npm run init-site`）
+- **文章正文与案例包** — `src/content/posts/*.md`（或 `*.mdx`）与配套 `cases/<slug>/`（含 `solution.md`、`agent-prompt.md`、`trigger/`、`scripts/`）
+- **配图、校验与样式** — `src/assets/images/` · [src/content.config.ts](src/content.config.ts) · [src/styles/global.css](src/styles/global.css)
+- **核心布局与组件** — `src/layouts/` · [JournalSidebar.astro](src/components/JournalSidebar.astro) · [Toc.astro](src/components/Toc.astro) · [CaseBundleBox.astro](src/components/CaseBundleBox.astro) · [CiteBox.astro](src/components/CiteBox.astro)
+- **发稿技能与部署流水线** — `skills/agent-letters/` · [docs/deploy-baota.md](docs/deploy-baota.md) · [.github/workflows/deploy.yml](.github/workflows/deploy.yml) · [lychee.toml](lychee.toml)
 
 ## 开源协议与生态联动
 
