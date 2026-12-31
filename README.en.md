@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://letters.yuxuan.wiki">Primary Journal (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages Mirror</a> · <a href="skills/agent-letters/SKILL.md">Built-In Skill</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi/blob/main/README.en.md">ShengSheng · Eve of RSI (ASC 2.0 v2.2)</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="https://letters.yuxuan.wiki">Primary Journal (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages Mirror</a> · <a href="skills/agent-letters/SKILL.md">Built-In Skill</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi/blob/main/README.en.md">ShengSheng · Eve of RSI (ASC 2.0 · v2.2.1)</a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 Hard-won debugging sessions vanish when they stay locked in chat history, while writing long manual blog posts risks omitting reproducible scripts or leaking local paths and tokens.
 
-**Agent Letters**, created by [Yuxuan Miao](https://github.com/yuxuan6426), pairs concise editorial articles with GitHub `cases/<slug>/` AI-native bundles (`solution.md`, sanitized `trigger/`, reusable `scripts/`, and a one-sentence `agent-prompt.md`) inside a portable multi-agent skill (`skills/agent-letters/`)—also featured as a packaged knowledge-overflow cell in **[ShengSheng · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)** `workspace-showcase`.
+**Agent Letters**, created by [Yuxuan Miao](https://github.com/yuxuan6426), pairs concise editorial articles with GitHub `cases/<slug>/` AI-native bundles (`solution.md`, sanitized `trigger/`, reusable `scripts/`, and a one-sentence `agent-prompt.md`) inside a portable multi-agent skill (`skills/agent-letters/`)—also featured as a packaged knowledge-overflow cell in **[ShengSheng · Eve of RSI (ASC 2.0 · v2.2.1)](https://github.com/yuxuan6426/eve-of-rsi)** `workspace-showcase`.
 
 ## Why Use It? Five Concrete Benefits
 
@@ -83,4 +83,4 @@ Full authoring rules, component props, and sync conventions live in [AGENTS.md](
 ## License & Ecosystem
 
 - **Code, styles, components & scripts**: **[MIT License](LICENSE)**; **Articles & case writeups**: **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**.
-- **ASC 2.0 Ecosystem**: Packaged in **[ShengSheng · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)** [`workspace-showcase`](https://github.com/yuxuan6426/eve-of-rsi/tree/workspace-showcase/showcase-suites/agent-letters).
+- **ASC 2.0 Ecosystem**: Packaged in **[ShengSheng · Eve of RSI (ASC 2.0 · v2.2.1)](https://github.com/yuxuan6426/eve-of-rsi)** [`workspace-showcase`](https://github.com/yuxuan6426/eve-of-rsi/tree/workspace-showcase/showcase-suites/agent-letters).

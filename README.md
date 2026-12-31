@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://letters.yuxuan.wiki">主域名站点 (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages 在线版</a> · <a href="skills/agent-letters/SKILL.md">内置发稿技能</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi">生生 · Eve of RSI (ASC 2.0 v2.2)</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="https://letters.yuxuan.wiki">主域名站点 (letters.yuxuan.wiki)</a> · <a href="https://yuxuan6426.github.io/agent-letters/">GitHub Pages 在线版</a> · <a href="skills/agent-letters/SKILL.md">内置发稿技能</a> · <a href="https://github.com/yuxuan6426/eve-of-rsi">生生 · Eve of RSI (ASC 2.0 · v2.2.1)</a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 每次和 Coding Agent 熬夜攻克一个棘手工程问题，事后如果只留在聊天窗口里，明天换个项目照样重踩一遍；手写长博客又费时费力，还容易漏掉复现脚本或误贴本机路径与密钥。
 
-**Agent Letters** 由 [缪雨轩](https://github.com/yuxuan6426) 发起，把「精简期刊正文 + GitHub `cases/<slug>/` AI-Native 资料包（完整排查文档、脱敏复现文件、复用脚本、一句话 Agent 提示词）+ 双轨静态校验发布」整合成内置多 Agent 技能（`skills/agent-letters/`），同时作为 **[生生 · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)** `workspace-showcase` 的知识外溢示范细胞运行。
+**Agent Letters** 由 [缪雨轩](https://github.com/yuxuan6426) 发起，把「精简期刊正文 + GitHub `cases/<slug>/` AI-Native 资料包（完整排查文档、脱敏复现文件、复用脚本、一句话 Agent 提示词）+ 双轨静态校验发布」整合成内置多 Agent 技能（`skills/agent-letters/`），同时作为 **[生生 · Eve of RSI (ASC 2.0 · v2.2.1)](https://github.com/yuxuan6426/eve-of-rsi)** `workspace-showcase` 的知识外溢示范细胞运行。
 
 ## 为什么要用它？你能直接获得的 5 个好处
 
@@ -103,4 +103,4 @@ npm run init-site -- \
 ## 开源协议与生态联动
 
 - **代码、样式、组件与技能脚本**：**[MIT License](LICENSE)**；**文章正文与案例文档**：**[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**。
-- **ASC 2.0 生态联动**：已封装为 **[生生 · Eve of RSI (ASC 2.0 v2.2)](https://github.com/yuxuan6426/eve-of-rsi)** [`workspace-showcase`](https://github.com/yuxuan6426/eve-of-rsi/tree/workspace-showcase/showcase-suites/agent-letters) 示范细胞。
+- **ASC 2.0 生态联动**：已封装为 **[生生 · Eve of RSI (ASC 2.0 · v2.2.1)](https://github.com/yuxuan6426/eve-of-rsi)** [`workspace-showcase`](https://github.com/yuxuan6426/eve-of-rsi/tree/workspace-showcase/showcase-suites/agent-letters) 示范细胞。
