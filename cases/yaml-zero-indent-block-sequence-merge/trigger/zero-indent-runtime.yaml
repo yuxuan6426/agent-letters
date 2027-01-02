@@ -1,0 +1,25 @@
+# Sanitized minimal trigger fixture (YAML 1.2 0-indented block sequence)
+mode: rule
+mixed-port: 7897
+allow-lan: false
+external-controller: 127.0.0.1:9097
+listeners:
+- name: my-cloud-slot2
+  type: mixed
+  port: 7898
+  listen: 127.0.0.1
+  proxy: "Node-A"
+- name: my-cloud-slot3
+  type: mixed
+  port: 7899
+  listen: 127.0.0.1
+  proxy: "Node-B"
+proxies:
+- name: Node-A
+  type: vless
+  server: 203.0.113.10
+  port: 443
+- name: Node-B
+  type: vless
+  server: 203.0.113.20
+  port: 443

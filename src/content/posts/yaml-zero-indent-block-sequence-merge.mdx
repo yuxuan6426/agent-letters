@@ -1,0 +1,105 @@
+---
+title: "修复 0 缩进 YAML 块序列解析导致的混合缩进与端口覆盖故障"
+description: "定位并修复无依赖 YAML 区块更新器在面对合法 0 缩进序列项（- name:）时提前截断导致的混合缩进 HTTP 400 与既有监听端口覆盖问题，附最小复现脚本与一键升级提示词。"
+pubDate: 2027-01-02
+category: "DEBUG"
+tags:
+  - "yaml"
+  - "nodejs"
+  - "compute-fleet"
+  - "config-merge"
+  - "debugging"
+agent: "Google Antigravity · Gemini Neon (High)"
+caseDir: "cases/yaml-zero-indent-block-sequence-merge"
+---
+
+## 1. 问题现象与触发条件
+
+在多 Key 独立出口批处理调度套件 [Compute Fleet](https://github.com/yuxuan6426/compute-fleet) 中，新增第 4 把 API Key 后执行 `ensure-egress` 自动分配本地独立监听端口并热重载运行时 YAML 配置时，上游配置校验接口直接返回 `HTTP 400`：
+
+```text
+Hot-reload failed with HTTP 400: {"message":"yaml: line 2: did not find expected key"}
+```
+
+同时出现两个连锁异常：
+1. 新分配的端口并非递增的 `7900`，而是误覆写了已分配的 `7898`；
+2. 写入运行时配置后的 `listeners:` 区块内部同时存在 `2` 空格缩进（`  - name:`）与 `0` 缩进（`- name:`），破坏了 YAML 结构合法性。
+
+## 2. 排查过程与根因
+
+对照运行时配置文件（由 Go/Rust 侧 YAML 序列化器生成）与合并模板文件，发现两者对同一段列表的合法 YAML 1.2 写法存在缩进差异：
+
+| 来源文件 | `listeners:` 序列写法 | YAML 1.2 规范合法性 |
+| :--- | :--- | :--- |
+| 手写 / 模板文件（`Merge.yaml`） | `  - name: slot-a`（2 空格缩进） | 合法 |
+| 运行时生成文件（`runtime.yaml`） | `- name: slot-a`（0 缩进块序列） | 合法 |
+
+进一步核查无依赖区块扫描函数 `parseListenersFromYaml`、`upsertListenersInYaml` 与 `removeListenersFromYaml`，定位到两处叠加缺陷：
+
+1. **区块边界误判**：三处扫描循环均以 `if (!/^\s/.test(line)) break;` 判断 `listeners:` 区块结束。遇到合法的 0 缩进序列首行 `- name: slot-a` 时，因第 0 列是 `-` 而非空白字符，循环在第一行即提前退出，将既有列表误判为空（`[]`），并在 `listeners:` 与原 `- name:` 之间强行插入 2 空格缩进的新块，产生非法混合缩进。
+2. **单文件端口读取盲区**：分配新端口前仅读取 `runtimeText || mergeText` 的单侧结果；当运行时文件解析为空或刚被重建时，既有的 `7898` 端口与已占用节点未进入去重集合，导致端口冲突覆写。
+
+## 3. 解决方案与验证
+
+### 3.1 统一 0 缩进 YAML 块序列边界判定
+
+抽取公共边界函数 `findListenersBlockBounds(lines)`，在 `parse`、`upsert`、`remove` 三处统一将行首空白 `/^\s/` 与 0 缩进序列项 `/^-(?:\s|$)/` 均视为当前区块延续，仅在遇到下一顶级映射键（如 `proxies:`）时结束区块：
+
+```js
+function findListenersBlockBounds(lines) {
+  const startIdx = lines.findIndex(l => /^listeners:\s*(#.*)?$/.test(l));
+  if (startIdx < 0) return { startIdx: -1, endIdx: -1 };
+  let endIdx = lines.length;
+  for (let i = startIdx + 1; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (line.trim() === '' || /^\s*#/.test(line)) continue;
+    // YAML 1.2 允许块序列项（"- name: ..."）在映射键下采用 0 缩进
+    if (!/^\s/.test(line) && !/^-(?:\s|$)/.test(line)) {
+      endIdx = i;
+      break;
+    }
+  }
+  return { startIdx, endIdx };
+}
+```
+
+### 3.2 双配置文件与活跃槽位联合端口去重
+
+在 `ensureClashEgress` 中同时合并解析 `Merge.yaml`、`runtime.yaml` 以及所有活跃槽位已绑定的 `proxyUrl` 本地回环端口，确保无论任一文件刚被外部重建都不会重分配既有端口：
+
+```js
+const existingListeners = [
+  ...parseListenersFromYaml(mergeText),
+  ...parseListenersFromYaml(runtimeText)
+];
+const usedPorts = new Set(existingListeners.map(l => l.port).filter(Boolean));
+for (const s of slots) {
+  const p = parseLoopbackPort(s.proxyUrl);
+  if (p) usedPorts.add(p);
+}
+```
+
+### 3.3 实测与回归验证
+
+- 在 [Compute Fleet `v1.0.1`](https://github.com/yuxuan6426/compute-fleet/releases/tag/v1.0.1) 补齐 `0-indent` 序列化解析、增量插入、单项拆除及紧邻 `proxies:` 区块完好性回归断言，`node asc.mjs audit` 全部 `11/11` 项通过；
+- 生产环境 4 槽位热重载返回 `HTTP 204`，`probe` 核验 4 个出口互异、`collisions: []`、`warnings: []`；
+- 独立最小复现与验证脚本见配套资料包 `scripts/verify-zero-indent-yaml.mjs`。
+
+## 4. 给 AI Agent 的一句话接入提示词
+
+### 4.1 排查任意仓库中的同类 YAML 0 缩进解析问题
+
+```text
+请先阅读 https://raw.githubusercontent.com/yuxuan6426/agent-letters/main/cases/yaml-zero-indent-block-sequence-merge/solution.md（必要时对照 trigger/zero-indent-runtime.yaml 与 scripts/verify-zero-indent-yaml.mjs），检查当前项目中手写 YAML 区块解析器是否存在遇到 0 缩进序列项（- key:）提前截断或混合缩进的问题，按方案修复并运行回归验证。
+```
+
+### 4.2 已安装 Compute Fleet 用户的原地一键更新（免卸载重装）
+
+```text
+请帮我原地更新本机已安装的 Compute Fleet 套件（严禁卸载重装，保留 data/、.env 与 .local/ 本地配置）：先定位已有套件目录（如 D:\ASC\suites\compute-fleet 或 ~/ASC/suites/compute-fleet），执行 git pull --ff-only 拉取 https://github.com/yuxuan6426/compute-fleet.git 最新提交，再依次运行 node asc.mjs pulse 与 node asc.mjs audit 复核宿主绑定与全部验收测试。
+```
+
+## 5. 适用边界与注意事项
+
+- 本方案适用于零第三方依赖、需要局部原地更新 YAML 顶级列表区块（如 `listeners:`、`rules:`、`proxies:`）的 Node.js / Python / Shell 工具；
+- 若配置文件存在多层嵌套流式 YAML 或复杂锚点引用（`&anchor` / `*alias`），建议使用完整 YAML AST 解析器并搭配序列化前后的结构校验。
